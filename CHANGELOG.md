@@ -9,3 +9,6 @@ All notable changes are documented here.
 - Durable product, engineering, planning, state, and owner-guide documentation for the Afghan tourism and hotel booking application.
 - Locale-aware Next.js foundation for English, Dari, and Pashto with RTL support.
 - Shared route, Supabase, environment, test, formatting, and Playwright configuration.
+- Semantic Forest Green and Cream public design system with responsive and RTL-aware navigation, footer, state components, filters, cards, gallery, forms, and request-to-book presentation.
+- Typed static hotel and attraction fixtures plus three-locale public, contact, auth, account, and administration MVP routes.
+- Fixture coverage and a public navigation Playwright check.

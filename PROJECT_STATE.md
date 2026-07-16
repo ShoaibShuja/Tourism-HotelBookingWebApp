@@ -1,9 +1,9 @@
 # Project State
 
 - Last updated: 2026-07-16
-- Current phase: Repository bootstrap in progress
-- Current branch: `chore/project-bootstrap` from `develop`
-- Latest relevant commit: `3cc5805` chore: establish develop branch
+- Current phase: Static public MVP in progress
+- Current branch: `design/public-mvp` from `develop`
+- Latest relevant commit: pending static MVP commits
 
 ## Current capabilities
 
@@ -11,6 +11,8 @@
 - Locale-prefixed English, Dari, and Pashto routes with LTR/RTL document direction.
 - Public, auth, account, and admin placeholder route groups with shared header/footer and state boundaries.
 - Initial Supabase client, environment, testing, Playwright, formatting, and shadcn configuration.
+- Static localized public discovery MVP: homepage, listings, listing details, contact, auth, account, admin, and state views backed by typed fixtures.
+- Responsive navigation, locale switching, filters, gallery interaction, request-to-book presentation, semantic visual tokens, and reusable UI state components.
 
 ## Important decisions
 
@@ -21,7 +23,7 @@
 
 ## Database migration state
 
-- No Supabase project, migrations, RLS policies, or storage buckets exist yet. `src/lib/supabase/database.types.ts` is a generated-types placeholder.
+- No Supabase project, migrations, RLS policies, or storage buckets exist yet. `src/lib/supabase/database.types.ts` is a generated-types placeholder. Public pages use typed local fixture data pending database integration.
 
 ## Required environment variables
 
@@ -32,15 +34,16 @@
 
 ## Validation status
 
-- Passed locally: `npm run lint`, `npm run typecheck`, and `node node_modules/vitest/vitest.mjs run` (1 test).
-- Blocked locally: Next.js production build and browser E2E require Node.js 22; the installed Node.js 24 runtime cannot load next-intl's native SWC plugin.
+- Previously passed locally: `npm run lint`, `npm run typecheck`, and `node node_modules/vitest/vitest.mjs run` (1 test).
+- Current validation is blocked: pnpm is unavailable, the checked-in `node_modules` lacks TypeScript/Vitest/Next executables, and the installed Node.js 24 runtime cannot load next-intl's native SWC plugin for production build/browser E2E. Use Node.js 22 and `pnpm install --frozen-lockfile`.
 - The package manifest configures the target pnpm commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build`.
 
 ## Known issues and deferred work
 
-- Supabase migration/RLS work, authentication flows, CI, deployment, and all product features remain deferred.
+- Supabase migration/RLS work, authentication, real maps, approved listing photography, CI, deployment, and live forms remain deferred.
+- Fixture visual media is deliberately an accessible sample treatment after local editorial image generation did not return an asset in this environment. Replace it with licensed local photography before launch.
 - Local production build requires Node.js 22. The current workstation Node.js 24 runtime cannot load next-intl's native SWC plugin.
 
 ## Recommended next step
 
-Install the pinned pnpm dependency graph, complete validation, then begin the database-security milestone from `develop`.
+Install the pinned pnpm dependency graph under Node.js 22, complete UI validation and visual review, then integrate the database-security milestone behind the static discovery interfaces.
