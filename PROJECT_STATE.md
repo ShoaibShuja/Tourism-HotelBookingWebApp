@@ -1,9 +1,9 @@
 # Project State
 
 - Last updated: 2026-07-17
-- Current phase: Database-backed public discovery implemented, awaiting local Supabase and Node 22 validation
-- Current branch: `feature/discovery-localization`
-- Latest relevant commit: pending discovery implementation commit
+- Current phase: Traveler trust and communication implementation, awaiting Node 22/local Supabase validation
+- Current branch: `feature/trust-communication`
+- Latest relevant commit: pending trust and communication commits
 
 ## Current capabilities
 
@@ -15,6 +15,7 @@
 - Supabase catalog repository with typed public queries and no fixture fallback for catalog routes.
 - Server-rendered, database-backed hotel and attraction discovery with localized Postgres search, URL filters, stable pagination, signed storage images, detail maps, and localized SEO.
 - Responsive navigation, locale switching, filters, gallery interaction, request-to-book presentation, semantic visual tokens, and reusable UI state components.
+- Database-enforced favorites, completed-stay reviews, private contact inquiries, and a durable email notification outbox with a Resend Edge Function.
 
 ## Important decisions
 
@@ -48,6 +49,7 @@
 - Fixture visual media is deliberately an accessible sample treatment after local editorial image generation did not return an asset in this environment. Replace it with licensed local photography before launch.
 - The custom not-found page has a missing `States.returnHome` translation key; this does not affect valid routes but should be corrected before release.
 - Local production build requires Node.js 22. The current workstation Node.js 24 runtime cannot load next-intl's native SWC plugin.
+- Notification dispatch requires deployed Supabase Edge Function secrets and a trusted scheduler; no email is sent by the web application itself.
 
 ## Recommended next step
 

@@ -6,6 +6,8 @@ All notable changes are documented here.
 
 ### Added
 
+- Owner-scoped favorites, completed-stay review enforcement, private localized contact inquiries with honeypot/throttling, and a resilient booking-notification outbox with a Resend Edge Function.
+
 - Database-backed, localized public hotel and attraction discovery with URL-preserved filters, Postgres search, stable pagination, signed image galleries, map embeds, detail metadata, and accurate hotel structured data.
 - Public catalog query indexes and focused URL-filter/RLS test coverage.
 
