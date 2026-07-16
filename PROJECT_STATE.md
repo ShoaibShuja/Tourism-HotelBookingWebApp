@@ -1,9 +1,9 @@
 # Project State
 
 - Last updated: 2026-07-16
-- Current phase: Static public MVP in progress
+- Current phase: Static public MVP complete
 - Current branch: `design/public-mvp` from `develop`
-- Latest relevant commit: pending static MVP commits
+- Latest relevant commit: `ba9549f` test(ui): add public experience checks
 
 ## Current capabilities
 
@@ -35,7 +35,7 @@
 ## Validation status
 
 - Previously passed locally: `npm run lint`, `npm run typecheck`, and `node node_modules/vitest/vitest.mjs run` (1 test).
-- Current validation is blocked: pnpm is unavailable, the checked-in `node_modules` lacks TypeScript/Vitest/Next executables, and the installed Node.js 24 runtime cannot load next-intl's native SWC plugin for production build/browser E2E. Use Node.js 22 and `pnpm install --frozen-lockfile`.
+- Current validation is blocked: pnpm is unavailable, the checked-in `node_modules` lacks TypeScript/Vitest/Next executables, and the installed Node.js 24 runtime cannot load next-intl's native SWC plugin for production build/browser E2E. Use Node.js 22 and `pnpm install --frozen-lockfile` before rerunning the full suite and visual review.
 - The package manifest configures the target pnpm commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build`.
 
 ## Known issues and deferred work

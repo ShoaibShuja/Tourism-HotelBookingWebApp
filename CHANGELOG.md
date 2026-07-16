@@ -12,3 +12,4 @@ All notable changes are documented here.
 - Semantic Forest Green and Cream public design system with responsive and RTL-aware navigation, footer, state components, filters, cards, gallery, forms, and request-to-book presentation.
 - Typed static hotel and attraction fixtures plus three-locale public, contact, auth, account, and administration MVP routes.
 - Fixture coverage and a public navigation Playwright check.
+- Localized skip-link and shared visual-media accessibility coverage.
