@@ -1,0 +1,15 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Filter, Search } from "lucide-react";
+import type { AppLocale } from "@/i18n/routing";
+import type { Listing } from "@/lib/fixtures/discovery";
+import { ListingCard } from "@/components/ui/listing-card";
+import { EmptyState } from "@/components/ui/empty-state";
+
+export function ListingFilters({ listings, locale, labels }: { listings: Listing[]; locale: AppLocale; labels: Record<string, string> }) {
+  const [query, setQuery] = useState(""); const [location, setLocation] = useState("");
+  const locations = useMemo(() => [...new Set(listings.map((item) => item.location[locale]))], [listings, locale]);
+  const filtered = listings.filter((item) => (!location || item.location[locale] === location) && `${item.title[locale]} ${item.summary[locale]}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  return <><form className="grid gap-3 rounded-lg border bg-surface p-4 sm:grid-cols-[1fr_auto_auto]" onSubmit={(event) => event.preventDefault()}><label className="relative"><span className="sr-only">{labels.search}</span><Search aria-hidden="true" className="absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" /><input className="min-h-11 w-full rounded-md border bg-background py-2 pe-3 ps-10" onChange={(event) => setQuery(event.target.value)} placeholder={labels.search} type="search" value={query} /></label><label className="relative"><span className="sr-only">{labels.location}</span><Filter aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><select className="min-h-11 w-full appearance-none rounded-md border bg-background py-2 pe-8 ps-9" onChange={(event) => setLocation(event.target.value)} value={location}><option value="">{labels.allLocations}</option>{locations.map((item) => <option key={item}>{item}</option>)}</select></label><button className="min-h-11 rounded-md border px-4 font-medium hover:bg-surface-muted" onClick={() => { setQuery(""); setLocation(""); }} type="button">{labels.clearFilters}</button></form><p aria-live="polite" className="mt-5 text-sm text-muted-foreground">{filtered.length} {labels.results}</p>{filtered.length ? <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">{filtered.map((listing) => <ListingCard key={listing.id} labels={{ from: labels.from, perNight: labels.perNight, reviews: labels.reviews }} listing={listing} locale={locale} />)}</div> : <div className="mt-4"><EmptyState action={<button className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground" onClick={() => { setQuery(""); setLocation(""); }} type="button">{labels.clearFilters}</button>} description={labels.emptyDescription} title={labels.emptyTitle} /></div>}</>;
+}

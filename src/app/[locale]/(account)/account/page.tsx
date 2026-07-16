@@ -1,6 +1,3 @@
-import { getTranslations } from "next-intl/server";
-
-export default async function AccountPage() {
-  const t = await getTranslations("Placeholders");
-  return <section className="shell py-16"><h1 className="text-3xl font-semibold">{t("account")}</h1><p className="mt-3 text-muted-foreground">{t("comingSoon")}</p></section>;
-}
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { EmptyState } from "@/components/ui/empty-state";
+export default async function AccountPage({ params }: { params: Promise<{ locale: string }> }) { const { locale } = await params; setRequestLocale(locale); const t = await getTranslations("Account"); return <section className="shell section-space"><p className="eyebrow">{t("title")}</p><h1 className="mt-2 text-4xl font-semibold tracking-tight">{t("title")}</h1><p className="mt-3 text-muted-foreground">{t("description")}</p><div className="mt-8 grid gap-6 lg:grid-cols-2"><section><h2 className="mb-3 text-2xl font-semibold">{t("bookings")}</h2><EmptyState description={t("emptyBookings")} title={t("bookings")} /></section><section><h2 className="mb-3 text-2xl font-semibold">{t("saved")}</h2><EmptyState description={t("emptySaved")} title={t("saved")} /></section></div></section>; }

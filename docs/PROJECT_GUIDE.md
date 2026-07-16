@@ -26,6 +26,10 @@ Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Supabase, next-intl, an
 - `docs/`: owner/developer documentation.
 - `PROJECT_STATE.md`: current work state and next action.
 
+## Static public MVP
+
+The current public experience is a typed-fixture presentation layer, not live inventory. It includes responsive discovery, sample hotel and attraction details, request-to-book presentation, contact/auth/account/admin shells, and all loading, empty, error, and not-found states. English, Dari, and Pashto use locale routes; Dari and Pashto are RTL. Replace fixture data and sample visual media through the discovery data interfaces when Supabase listings and approved photography are available.
+
 ## Local setup
 
 1. Install Node.js 22 (the repository currently pins `>=20 <24` because the next-intl SWC plugin does not load under the local Node.js 24 runtime).
@@ -47,9 +51,10 @@ Forest Green and Cream semantic tokens are defined in `src/app/globals.css`. Loc
 
 ## Deployment and troubleshooting
 
-The target host is Vercel. Deployment, backups, recovery, common problems, glossary, and phase history will be expanded as infrastructure and features are added.
+The target host is Vercel. Run `pnpm dev` and open the displayed local address; the root URL redirects to `/en`. Do not create a top-level `app/` directory when this project uses `src/app/`, because Next.js will select it as the route root and the locale routes will return 404. Deployment, backups, recovery, common problems, glossary, and phase history will be expanded as infrastructure and features are added.
 
 ## Change history
 
 - 2026-07-16: Project product and engineering contract bootstrapped.
 - 2026-07-16: Locale-aware App Router, developer tooling, environment, and testing foundation added.
+- 2026-07-16: Static three-locale public discovery MVP and semantic visual system added.

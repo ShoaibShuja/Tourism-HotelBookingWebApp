@@ -1,6 +1,3 @@
-import { getTranslations } from "next-intl/server";
-
-export default async function AdminPage() {
-  const t = await getTranslations("Placeholders");
-  return <section className="shell py-16"><h1 className="text-3xl font-semibold">{t("admin")}</h1><p className="mt-3 text-muted-foreground">{t("comingSoon")}</p></section>;
-}
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Alert } from "@/components/ui/alert";
+export default async function AdminPage({ params }: { params: Promise<{ locale: string }> }) { const { locale } = await params; setRequestLocale(locale); const t = await getTranslations("Admin"); return <section className="shell section-space"><p className="eyebrow">{t("title")}</p><h1 className="mt-2 text-4xl font-semibold tracking-tight">{t("title")}</h1><p className="mt-3 text-muted-foreground">{t("description")}</p><div className="mt-8 grid gap-4 sm:grid-cols-3">{[t("listings"), t("bookings"), t("inquiries")].map((item) => <section className="rounded-lg border bg-surface p-5" key={item}><h2 className="font-semibold">{item}</h2><p className="mt-3 text-3xl font-semibold text-primary">—</p></section>)}</div><div className="mt-6"><Alert>{t("empty")}</Alert></div></section>; }

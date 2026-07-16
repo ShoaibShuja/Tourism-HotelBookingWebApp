@@ -1,5 +1,3 @@
 "use client";
-
-export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  return <section className="shell py-16"><h1 className="text-2xl font-semibold">Something went wrong</h1><button className="mt-4 underline" onClick={reset} type="button">Try again</button></section>;
-}
+import { useTranslations } from "next-intl";
+export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) { const t = useTranslations("States"); return <section className="shell section-space"><div className="max-w-lg rounded-lg border bg-surface p-6"><h1 className="text-2xl font-semibold">{t("errorTitle")}</h1><p className="mt-3 text-muted-foreground">{t("errorDescription")}</p><button className="mt-5 min-h-11 rounded-md bg-primary px-4 font-semibold text-primary-foreground" onClick={reset} type="button">{t("retry")}</button></div></section>; }

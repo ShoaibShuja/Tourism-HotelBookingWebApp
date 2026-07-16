@@ -1,3 +1,2 @@
-export default function Loading() {
-  return <div aria-live="polite" className="shell py-16 text-muted-foreground">Loading…</div>;
-}
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
+export default function Loading() { return <LoadingSkeleton />; }

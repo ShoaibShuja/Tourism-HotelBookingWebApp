@@ -1,6 +1,4 @@
-import { getTranslations } from "next-intl/server";
-
-export default async function ContactPage() {
-  const t = await getTranslations("Placeholders");
-  return <section className="shell py-16"><h1 className="text-3xl font-semibold">{t("contact")}</h1><p className="mt-3 text-muted-foreground">{t("comingSoon")}</p></section>;
-}
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PresentationForm } from "@/components/forms/presentation-form";
+import { Alert } from "@/components/ui/alert";
+export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) { const { locale } = await params; setRequestLocale(locale); const t = await getTranslations("Contact"); return <section className="shell section-space"><div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]"><div><p className="eyebrow">{t("title")}</p><h1 className="mt-2 text-4xl font-semibold tracking-tight">{t("title")}</h1><p className="mt-4 prose-width text-lg text-muted-foreground">{t("description")}</p><p className="mt-6 text-sm text-muted-foreground">{t("response")}</p></div><div className="rounded-lg border bg-surface p-5 sm:p-7"><Alert>{t("sampleNotice")}</Alert><div className="mt-5"><PresentationForm fields={[{ name: "name", label: t("name"), type: "text" }, { name: "email", label: t("email"), type: "email" }, { name: "message", label: t("message"), type: "textarea" }]} notice={t("response")} submit={t("send")} /></div></div></div></section>; }
