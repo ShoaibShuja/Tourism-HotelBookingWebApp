@@ -26,9 +26,11 @@ Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Supabase, next-intl, an
 - `docs/`: owner/developer documentation.
 - `PROJECT_STATE.md`: current work state and next action.
 
-## Static public MVP
+## Public discovery
 
-The current public experience is a typed-fixture presentation layer, not live inventory. It includes responsive discovery, sample hotel and attraction details, request-to-book presentation, contact/auth/account/admin shells, and all loading, empty, error, and not-found states. English, Dari, and Pashto use locale routes; Dari and Pashto are RTL. Replace fixture data and sample visual media through the discovery data interfaces when Supabase listings and approved photography are available.
+Public hotel and attraction routes use active Supabase listings only. Hotel filters are server-rendered and preserved in URL search parameters: localized full-text search, province, city, price range, minimum star rating, and stable price/id pagination. Attraction filters support localized full-text search, province, city, category, and stable slug/id pagination. The public catalog deliberately fails through the route error state when public Supabase configuration is absent; it never presents fixture content as live inventory.
+
+Details use localized database content, private-storage signed image URLs, public review summaries, amenities, a request-to-book sign-in entry point, and a no-key OpenStreetMap embed when verified coordinates exist. No rating, review, availability, or map data is fabricated. The Dari and Pashto discovery copy should receive a native-speaker review before release.
 
 ## Local setup
 
@@ -47,7 +49,7 @@ Install the Supabase CLI, then run `supabase start`, `supabase db reset`, and `p
 
 The public catalog reads Supabase only when both public Supabase variables are configured; otherwise it deliberately uses the typed static fixtures for local UI onboarding. This fallback is not production inventory. Email/password is active through Supabase Auth. Phone OTP is implemented in the UI but requires a supported SMS provider, CAPTCHA, rate limits, and confirmed Afghan delivery before enabling it in Supabase.
 
-Public catalog reads are cached for five minutes with the `public-catalog` tag. Add `revalidateTag('public-catalog', 'max')` to each future administrator listing mutation so public cards and details refresh after catalog changes; account and administration reads are never cached.
+Public catalog pages are intentionally dynamic while inventory changes are managed manually. Queries select only public-facing fields, use database search indexes, and paginate deterministically. Add cache invalidation only alongside reviewed administrator mutations; account and administration reads are never cached.
 
 ## User and administrator manuals
 
