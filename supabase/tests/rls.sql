@@ -13,5 +13,5 @@ select row_security_active('public', 'bookings');
 select row_security_active('public', 'favorites');
 select row_security_active('public', 'contact_inquiries');
 select policy_roles_are('public', 'bookings', 'bookings_create_own_pending', array['authenticated']::name[]);
-select policy_roles_are('public', 'contact_inquiries', 'inquiries_insert_public', array['anon', 'authenticated']::name[]);
+select policy_roles_are('public', 'contact_inquiries', 'inquiries_insert_public', array['public']::name[]);
 rollback;
