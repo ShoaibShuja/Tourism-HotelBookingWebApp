@@ -94,9 +94,15 @@ begin
     raise exception 'dates unavailable' using errcode = '23P01';
   end if;
 
-  insert into public.bookings (hotel_id, user_id, guest_name, contact_email, contact_phone, guest_count, check_in, check_out, request_token)
-  values (p_hotel_id, requester, btrim(p_guest_name), lower(btrim(p_contact_email)), nullif(btrim(p_contact_phone), ''), p_guest_count, p_check_in, p_check_out, p_request_token)
-  returning * into booking_row;
+  begin
+    insert into public.bookings (hotel_id, user_id, guest_name, contact_email, contact_phone, guest_count, check_in, check_out, request_token)
+    values (p_hotel_id, requester, btrim(p_guest_name), lower(btrim(p_contact_email)), nullif(btrim(p_contact_phone), ''), p_guest_count, p_check_in, p_check_out, p_request_token)
+    returning * into booking_row;
+  exception when unique_violation then
+    select * into booking_row
+    from public.bookings
+    where user_id = requester and request_token = p_request_token;
+  end;
   return booking_row;
 end;
 $$;
@@ -107,3 +113,8 @@ revoke all on function public.get_hotel_unavailable_ranges(uuid, date, date) fro
 revoke all on function public.create_booking_request(uuid, date, date, smallint, text, text, text, uuid) from public;
 grant execute on function public.get_hotel_unavailable_ranges(uuid, date, date) to anon, authenticated;
 grant execute on function public.create_booking_request(uuid, date, date, smallint, text, text, text, uuid) to authenticated;
+
+create policy "hotels_booking_owner_read" on public.hotels for select to authenticated
+using (exists (select 1 from public.bookings where bookings.hotel_id = hotels.id and bookings.user_id = (select auth.uid())));
+create policy "hotel_translations_booking_owner_read" on public.hotel_translations for select to authenticated
+using (exists (select 1 from public.bookings where bookings.hotel_id = hotel_translations.hotel_id and bookings.user_id = (select auth.uid())));
