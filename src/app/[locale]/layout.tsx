@@ -28,8 +28,9 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
     <html dir={direction} lang={locale} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col antialiased">
         <NextIntlClientProvider messages={messages}>
+          <a className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground" href="#main-content">Skip to content</a>
           <SiteHeader locale={locale} />
-          <main className="flex-1">{children}</main>
+          <main className="flex-1" id="main-content">{children}</main>
           <SiteFooter />
         </NextIntlClientProvider>
       </body>
