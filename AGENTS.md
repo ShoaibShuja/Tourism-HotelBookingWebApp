@@ -11,7 +11,7 @@ Excluded: payments, owner/partner accounts, multi-tenancy, complex RBAC, currenc
 ## Technology and localization
 
 - Next.js (App Router), strict TypeScript, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (Postgres/Auth/Storage/API/RLS/Edge Functions), Vercel, simple Mapbox or Google Maps Embed, next-intl, Resend or Supabase SMTP.
-- Use the established package manager consistently (currently npm lockfile); do not replace mandated technology without documented reason and approval.
+- Use pnpm consistently. The `pnpm-lock.yaml` is authoritative.
 - Locales: `en` LTR, `fa` RTL (Dari), `ps` RTL. Keep UI strings out of components, use locale-aware dates/numbers, no concatenated translation fragments or English-only production routes. Flag uncertain translations for review.
 
 ## Security and engineering
