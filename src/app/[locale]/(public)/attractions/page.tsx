@@ -1,6 +1,4 @@
-import { getTranslations } from "next-intl/server";
-
-export default async function AttractionsPage() {
-  const t = await getTranslations("Placeholders");
-  return <section className="shell py-16"><h1 className="text-3xl font-semibold">{t("attractions")}</h1><p className="mt-3 text-muted-foreground">{t("comingSoon")}</p></section>;
-}
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ListingFilters } from "@/components/discovery/listing-filters";
+import { attractions } from "@/lib/fixtures/discovery";
+export default async function AttractionsPage({ params }: { params: Promise<{ locale: "en" | "fa" | "ps" }> }) { const { locale } = await params; setRequestLocale(locale); const [t, common] = await Promise.all([getTranslations("Listings"), getTranslations("Common")]); return <section className="shell section-space"><p className="eyebrow">{common("sample")}</p><h1 className="mt-2 text-4xl font-semibold tracking-tight">{t("attractionsTitle")}</h1><p className="mt-3 prose-width text-lg text-muted-foreground">{t("attractionsIntro")}</p><div className="mt-8"><ListingFilters labels={{ search: t("filters"), location: t("location"), allLocations: t("allLocations"), clearFilters: common("clearFilters"), results: t("results"), emptyTitle: t("emptyTitle"), emptyDescription: t("emptyDescription"), from: common("from"), perNight: common("perNight"), reviews: common("reviews") }} listings={attractions} locale={locale} /></div></section>; }

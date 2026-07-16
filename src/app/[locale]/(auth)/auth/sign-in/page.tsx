@@ -1,6 +1,5 @@
-import { getTranslations } from "next-intl/server";
-
-export default async function SignInPage() {
-  const t = await getTranslations("Placeholders");
-  return <section className="shell py-16"><h1 className="text-3xl font-semibold">{t("signIn")}</h1><p className="mt-3 text-muted-foreground">{t("comingSoon")}</p></section>;
-}
+import Link from "next/link";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PresentationForm } from "@/components/forms/presentation-form";
+import { Alert } from "@/components/ui/alert";
+export default async function SignInPage({ params }: { params: Promise<{ locale: string }> }) { const { locale } = await params; setRequestLocale(locale); const t = await getTranslations("Auth"); return <section className="shell grid min-h-[60dvh] place-items-center py-12"><div className="w-full max-w-md rounded-lg border bg-surface p-6 sm:p-8"><h1 className="text-3xl font-semibold tracking-tight">{t("signInTitle")}</h1><p className="mt-2 text-muted-foreground">{t("description")}</p><div className="mt-5"><Alert>{t("sampleNotice")}</Alert></div><div className="mt-5"><PresentationForm fields={[{ name: "email", label: t("email"), type: "email" }, { name: "password", label: t("password"), type: "password" }]} notice={t("sampleNotice")} submit={t("continue")} /></div><p className="mt-5 text-sm text-muted-foreground">{t("newHere")} <Link className="font-semibold text-primary underline" href={`/${locale}/auth/sign-up`}>{t("createAccount")}</Link></p></div></section>; }
