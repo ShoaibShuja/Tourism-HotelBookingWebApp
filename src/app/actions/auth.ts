@@ -2,12 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { profileSchema } from "@/lib/booking/schema";
 import { createClient } from "@/lib/supabase/server";
 
-const profileSchema = z.object({ displayName: z.string().trim().min(1).max(120), preferredLocale: z.enum(["en", "fa", "ps"]) });
-
-export async function updateProfile(input: z.infer<typeof profileSchema>) {
+export async function updateProfile(input: unknown) {
   const values = profileSchema.safeParse(input);
   if (!values.success) return { error: "invalid_profile" as const };
   const supabase = await createClient();

@@ -19,6 +19,14 @@ export class CatalogUnavailableError extends Error {
   }
 }
 
+export type UnavailableRange = { checkIn: string; checkOut: string };
+
+export async function getHotelUnavailableRanges(hotelId: string, start: string, end: string): Promise<UnavailableRange[]> {
+  const { data, error } = await publicClient().rpc("get_hotel_unavailable_ranges", { p_hotel_id: hotelId, p_start: start, p_end: end });
+  if (error) throw error;
+  return data.map((range) => ({ checkIn: range.check_in, checkOut: range.check_out }));
+}
+
 function publicClient() {
   if (!isSupabaseConfigured()) throw new CatalogUnavailableError();
   return createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });

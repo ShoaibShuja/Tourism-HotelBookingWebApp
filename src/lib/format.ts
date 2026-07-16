@@ -11,5 +11,6 @@ export function formatNumber(value: number, locale: AppLocale) {
 }
 
 export function formatDate(value: string, locale: AppLocale) {
-  return new Intl.DateTimeFormat(localeMap[locale], { dateStyle: "medium" }).format(new Date(value));
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : new Date(value);
+  return new Intl.DateTimeFormat(localeMap[locale], { dateStyle: "medium", timeZone: "Asia/Kabul" }).format(date);
 }
