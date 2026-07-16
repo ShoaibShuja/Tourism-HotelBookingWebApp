@@ -1,0 +1,9 @@
+project_id = "afghan-tourism"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+
+[db]
+major_version = 17
