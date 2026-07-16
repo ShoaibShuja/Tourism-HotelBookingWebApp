@@ -2,8 +2,8 @@
 
 - Last updated: 2026-07-16
 - Current phase: Bootstrap and product-contract setup
-- Current branch: master
-- Latest relevant commit: `916f2e7` Initial commit from Create Next App
+- Current branch: develop
+- Latest relevant commit: `6b53039` docs: add project product contract
 
 ## Current capabilities
 
@@ -35,7 +35,6 @@
 
 ## Known issues and deferred work
 
-- Git branch layout (`main` and `develop`) has not been established; repository currently uses `master`.
 - All application architecture, UI, Supabase setup, localization, test harnesses, CI, and deployment remain deferred.
 
 ## Recommended next step
