@@ -1,5 +1,3 @@
 import Link from "next/link";
-
-export default function NotFound() {
-  return <section className="shell py-16"><h1 className="text-2xl font-semibold">Page not found</h1><Link className="mt-4 inline-block underline" href="/en">Return home</Link></section>;
-}
+import { getLocale, getTranslations } from "next-intl/server";
+export default async function NotFound() { const [t, locale] = await Promise.all([getTranslations("States"), getLocale()]); return <section className="shell section-space"><div className="max-w-lg rounded-lg border bg-surface p-6"><h1 className="text-2xl font-semibold">{t("notFoundTitle")}</h1><p className="mt-3 text-muted-foreground">{t("notFoundDescription")}</p><Link className="mt-5 inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-semibold text-primary-foreground" href={`/${locale}`}>{t("returnHome")}</Link></div></section>; }
