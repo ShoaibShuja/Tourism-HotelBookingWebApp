@@ -1,0 +1,6 @@
+{
+  "Navigation": { "label": "Primary navigation", "brand": "Afghan Tourism", "hotels": "Hotels", "attractions": "Attractions", "contact": "Contact" },
+  "Footer": { "notice": "Travel Afghanistan with care and confidence." },
+  "Home": { "eyebrow": "Afghanistan, considered", "title": "Find a stay that lets the journey unfold.", "description": "A calm starting point for discovering hotels and remarkable places across Afghanistan." },
+  "Placeholders": { "hotels": "Hotels", "attractions": "Attractions", "contact": "Contact", "signIn": "Sign in", "account": "Your account", "admin": "Administration", "comingSoon": "This area is being prepared." }
+}
