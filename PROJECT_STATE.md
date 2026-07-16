@@ -1,9 +1,9 @@
 # Project State
 
 - Last updated: 2026-07-17
-- Current phase: Supabase foundation implemented, awaiting local database validation
-- Current branch: `feature/supabase-foundation`
-- Latest relevant commit: `ba9549f` test(ui): add public experience checks
+- Current phase: Database-backed public discovery implemented, awaiting local Supabase and Node 22 validation
+- Current branch: `feature/discovery-localization`
+- Latest relevant commit: pending discovery implementation commit
 
 ## Current capabilities
 
@@ -12,7 +12,8 @@
 - Public, auth, account, and admin placeholder route groups with shared header/footer and state boundaries.
 - Initial Supabase client, environment, testing, Playwright, formatting, and shadcn configuration.
 - Static localized public discovery MVP: homepage, listings, listing details, contact, auth, account, admin, and state views backed by typed fixtures.
-- Supabase catalog repository with a five-minute public cache; it uses static fixtures only when local public Supabase configuration is absent.
+- Supabase catalog repository with typed public queries and no fixture fallback for catalog routes.
+- Server-rendered, database-backed hotel and attraction discovery with localized Postgres search, URL filters, stable pagination, signed storage images, detail maps, and localized SEO.
 - Responsive navigation, locale switching, filters, gallery interaction, request-to-book presentation, semantic visual tokens, and reusable UI state components.
 
 ## Important decisions
@@ -24,25 +25,26 @@
 
 ## Database migration state
 
-- Ordered Supabase migrations, RLS policies, private listing image buckets, seed scaffolding, and typed database contract now exist. Apply them only through a local Supabase project or reviewed remote migration workflow. Public pages use live catalog queries when public Supabase variables are configured and typed fixtures otherwise.
+- Ordered Supabase migrations, RLS policies, private listing image buckets, seed scaffolding, typed database contract, and public catalog indexes now exist. Apply them only through a local Supabase project or reviewed remote migration workflow. Public discovery requires public Supabase variables and does not fall back to fixtures.
 
 ## Required environment variables
 
 - None are configured at bootstrap.
 - Before Supabase work: public Supabase URL and publishable/anon key; server-only Supabase service credentials only where strictly required.
 - Before email work: Resend API key or Supabase SMTP configuration.
-- Before map work: provider token only if the selected embed requires one.
+- Public maps use no-key OpenStreetMap embeds. Do not add a provider token unless the map approach changes.
 
 ## Validation status
 
 - Previously passed locally: `npm run lint`, `npm run typecheck`, and `node node_modules/vitest/vitest.mjs run` (1 test).
 - Route smoke check passed: `GET /` returns `307` to `/en`; `GET /en` returns `200` under `npm run dev`.
-- Current validation is blocked: the checked-in `node_modules` lacks TypeScript/Vitest/Next executables, `pnpm typecheck` could not complete, and the installed Node.js 24 runtime cannot load next-intl's native SWC plugin for production build/browser E2E. Use Node.js 22 and `pnpm install --frozen-lockfile` before rerunning the full suite and visual review. JSON parsing and `git diff --check` passed after the Supabase implementation.
+- Current validation is blocked: the checked-in `node_modules` lacks working TypeScript/Vitest/Next executables, and the installed Node.js 24 runtime cannot load next-intl's native SWC plugin for production build/browser E2E. Use Node.js 22 and `pnpm install --frozen-lockfile` before rerunning the full suite and visual review. JSON parsing and `git diff --check` passed after the discovery implementation; global `tsc` reports missing local modules, so it is not a meaningful project typecheck.
 - The package manifest configures the target pnpm commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build`.
 
 ## Known issues and deferred work
 
-- Local Supabase CLI/database execution, real maps, approved listing photography, CI, deployment, administrator management screens, booking/review/contact form actions, and email notifications remain deferred.
+- Local Supabase CLI/database execution, approved listing photography, CI, deployment, administrator management screens, booking/review/contact form actions, and email notifications remain deferred.
+- The Dari and Pashto discovery copy added in this phase needs native-speaker review before release; database content is displayed only when a translation exists.
 - Fixture visual media is deliberately an accessible sample treatment after local editorial image generation did not return an asset in this environment. Replace it with licensed local photography before launch.
 - The custom not-found page has a missing `States.returnHome` translation key; this does not affect valid routes but should be corrected before release.
 - Local production build requires Node.js 22. The current workstation Node.js 24 runtime cannot load next-intl's native SWC plugin.

@@ -1,7 +1,29 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { MapPin, Star } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Gallery } from "@/components/discovery/gallery";
-import { getPublicListing } from "@/lib/catalog/repository";
-export default async function AttractionDetailPage({ params }: { params: Promise<{ locale: "en" | "fa" | "ps"; slug: string }> }) { const { locale, slug } = await params; setRequestLocale(locale); const [attraction, t, common] = await Promise.all([getPublicListing("attraction", slug, locale), getTranslations("Detail"), getTranslations("Common")]); if (!attraction) notFound(); return <section className="shell section-space"><nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground"><Link href={`/${locale}/attractions`}>{common("back")}</Link></nav><div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]"><div><Gallery labels={{ previous: common("back"), next: common("viewDetails") }} title={t("gallery")} tone={attraction.imageTone} /><p className="eyebrow mt-8">{common("sample")}</p><h1 className="mt-2 text-4xl font-semibold tracking-tight">{attraction.title[locale]}</h1><p className="mt-3 text-muted-foreground"><MapPin aria-hidden="true" className="me-1 inline size-4" />{attraction.location[locale]} · <Star aria-hidden="true" className="mx-1 inline size-4 fill-primary text-primary" />{attraction.rating}</p><section className="mt-8"><h2 className="text-2xl font-semibold">{t("overview")}</h2><p className="mt-3 prose-width text-muted-foreground">{attraction.description[locale]}</p></section><section className="mt-8 rounded-lg border bg-surface-muted p-5"><h2 className="text-xl font-semibold">{t("location")}</h2><div aria-label={common("map")} className="mt-3 grid h-44 place-items-center rounded-md border bg-surface text-center text-sm text-muted-foreground">{t("mapText")}</div></section></div><aside className="h-fit rounded-lg border bg-surface p-5 lg:sticky lg:top-24"><h2 className="text-xl font-semibold">{attraction.category[locale]}</h2><ul className="mt-4 grid gap-2 text-sm">{attraction.amenities.map((amenity) => <li key={amenity.en}>✓ {amenity[locale]}</li>)}</ul><Link className="mt-6 block rounded-md bg-primary px-4 py-3 text-center font-semibold text-primary-foreground" href={`/${locale}/hotels`}>{t("nearbyStay")}</Link></aside></div></section>; }
+import { CatalogGallery } from "@/components/discovery/catalog-gallery";
+import { MapEmbed } from "@/components/discovery/map-embed";
+import { getCatalogDetail } from "@/lib/catalog/repository";
+import { localizedMetadata } from "@/lib/seo";
+import type { AppLocale } from "@/i18n/routing";
+
+export const dynamic = "force-dynamic";
+
+type PageProps = { params: Promise<{ locale: AppLocale; slug: string }> };
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const attraction = await getCatalogDetail("attraction", locale, slug);
+  if (!attraction) return {};
+  return localizedMetadata(locale, `/attractions/${attraction.slug}`, attraction.title, attraction.summary);
+}
+
+export default async function AttractionDetailPage({ params }: PageProps) {
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
+  const [attraction, t, discovery, common] = await Promise.all([getCatalogDetail("attraction", locale, slug), getTranslations("Detail"), getTranslations("Discovery"), getTranslations("Common")]);
+  if (!attraction) notFound();
+  return <section className="shell section-space"><nav aria-label={common("breadcrumb")} className="mb-6 text-sm text-muted-foreground"><Link href={`/${locale}/attractions`}>{common("back")}</Link></nav><div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]"><div><CatalogGallery images={attraction.images} title={attraction.title} /><p className="eyebrow mt-8">{attraction.category}</p><h1 className="mt-2 text-4xl font-semibold tracking-tight">{attraction.title}</h1><p className="mt-3 text-muted-foreground"><MapPin aria-hidden="true" className="me-1 inline size-4" />{attraction.location.city}, {attraction.location.province}</p><section className="mt-8"><h2 className="text-2xl font-semibold">{t("overview")}</h2><p className="mt-3 prose-width text-muted-foreground">{attraction.description}</p></section><section className="mt-8 rounded-lg border bg-surface-muted p-5"><h2 className="text-xl font-semibold">{t("location")}</h2>{attraction.location.address ? <p className="mt-2 text-sm text-muted-foreground">{attraction.location.address}</p> : null}<div className="mt-3"><MapEmbed latitude={attraction.location.latitude} longitude={attraction.location.longitude} title={`${attraction.title} ${common("map")}`} unavailableLabel={discovery("mapUnavailable")} /></div></section></div><aside className="h-fit rounded-lg border bg-surface p-5 lg:sticky lg:top-24"><h2 className="text-xl font-semibold">{discovery("planVisit")}</h2><p className="mt-2 text-sm text-muted-foreground">{discovery("attractionInfo")}</p><Link className="mt-6 block rounded-md bg-primary px-4 py-3 text-center font-semibold text-primary-foreground" href={`/${locale}/hotels?city=${attraction.location.citySlug}`}>{t("nearbyStay")}</Link></aside></div></section>;
+}
