@@ -2,6 +2,7 @@
 // It intentionally mirrors the checked-in migrations so application queries remain typed before a local project exists.
 export type AppLocale = "en" | "fa" | "ps";
 export type BookingStatus = "pending" | "confirmed" | "rejected" | "completed";
+export type NotificationEvent = "booking_requested" | "booking_confirmed" | "booking_rejected";
 
 export type Database = {
   public: {
@@ -22,9 +23,10 @@ export type Database = {
       favorites: { Row: { id: string; user_id: string; hotel_id: string | null; attraction_id: string | null; created_at: string }; Insert: { user_id: string; hotel_id?: string; attraction_id?: string }; Update: never };
       reviews: { Row: { id: string; booking_id: string; hotel_id: string; user_id: string; rating: number; title: string | null; body: string | null; is_visible: boolean; created_at: string; updated_at: string }; Insert: never; Update: never };
       contact_inquiries: { Row: { id: string; user_id: string | null; sender_name: string; sender_email: string; message: string; created_at: string }; Insert: { user_id?: string | null; sender_name: string; sender_email: string; message: string }; Update: never };
+      notification_outbox: { Row: { id: string; booking_id: string; event: NotificationEvent; recipient_email: string; locale: AppLocale; status: "pending" | "processing" | "sent" | "failed"; attempts: number; provider_message_id: string | null; last_error_code: string | null; sent_at: string | null; created_at: string; updated_at: string }; Insert: never; Update: never };
     };
     Views: Record<string, never>;
-    Functions: { confirm_booking: { Args: { p_booking_id: string }; Returns: Database["public"]["Tables"]["bookings"]["Row"] }; create_booking_request: { Args: { p_hotel_id: string; p_check_in: string; p_check_out: string; p_guest_count: number; p_guest_name: string; p_contact_email: string; p_contact_phone: string | null; p_request_token: string }; Returns: Database["public"]["Tables"]["bookings"]["Row"] }; get_hotel_unavailable_ranges: { Args: { p_hotel_id: string; p_start: string; p_end: string }; Returns: Array<{ check_in: string; check_out: string }> } };
+    Functions: { confirm_booking: { Args: { p_booking_id: string }; Returns: Database["public"]["Tables"]["bookings"]["Row"] }; create_booking_request: { Args: { p_hotel_id: string; p_check_in: string; p_check_out: string; p_guest_count: number; p_guest_name: string; p_contact_email: string; p_contact_phone: string | null; p_request_token: string }; Returns: Database["public"]["Tables"]["bookings"]["Row"] }; get_hotel_unavailable_ranges: { Args: { p_hotel_id: string; p_start: string; p_end: string }; Returns: Array<{ check_in: string; check_out: string }> }; set_favorite: { Args: { p_kind: string; p_listing_id: string; p_is_favorite: boolean }; Returns: boolean }; create_completed_stay_review: { Args: { p_booking_id: string; p_rating: number; p_title: string; p_body: string }; Returns: Database["public"]["Tables"]["reviews"]["Row"] }; create_contact_inquiry: { Args: { p_name: string; p_email: string; p_message: string; p_honeypot: string | null }; Returns: string | null } };
     Enums: { app_locale: AppLocale; booking_status: BookingStatus };
     CompositeTypes: Record<string, never>;
   };
