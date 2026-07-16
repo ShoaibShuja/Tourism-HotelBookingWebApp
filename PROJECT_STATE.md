@@ -1,8 +1,8 @@
 # Project State
 
 - Last updated: 2026-07-17
-- Current phase: Static public MVP complete
-- Current branch: `design/public-mvp` from `develop`
+- Current phase: Supabase foundation implemented, awaiting local database validation
+- Current branch: `feature/supabase-foundation`
 - Latest relevant commit: `ba9549f` test(ui): add public experience checks
 
 ## Current capabilities
@@ -23,7 +23,7 @@
 
 ## Database migration state
 
-- No Supabase project, migrations, RLS policies, or storage buckets exist yet. `src/lib/supabase/database.types.ts` is a generated-types placeholder. Public pages use typed local fixture data pending database integration.
+- Ordered Supabase migrations, RLS policies, private listing image buckets, seed scaffolding, and typed database contract now exist. Apply them only through a local Supabase project or reviewed remote migration workflow. Public pages use live catalog queries when public Supabase variables are configured and typed fixtures otherwise.
 
 ## Required environment variables
 

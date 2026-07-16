@@ -41,6 +41,12 @@ The current public experience is a typed-fixture presentation layer, not live in
 
 Copy `.env.example` to `.env.local` before configuring Supabase or email. Never commit `.env.local` or real credentials. Public Supabase URL/publishable key may be exposed to the browser; service role and Resend keys are server-only.
 
+## Supabase development
+
+Install the Supabase CLI, then run `supabase start`, `supabase db reset`, and `pnpm supabase:types`. The checked-in migrations under `supabase/migrations/` are ordered and the fictional `supabase/seed.sql` is repeatable local-only data. Run `pnpm supabase:db:test` for database/RLS assertions when the CLI and local containers are available. Never run `supabase db reset` against a linked remote project.
+
+The public catalog reads Supabase only when both public Supabase variables are configured; otherwise it deliberately uses the typed static fixtures for local UI onboarding. This fallback is not production inventory. Email/password is active through Supabase Auth. Phone OTP is implemented in the UI but requires a supported SMS provider, CAPTCHA, rate limits, and confirmed Afghan delivery before enabling it in Supabase.
+
 ## User and administrator manuals
 
 These workflows will be added with their related features. The intended traveler flow is: select language, search a destination, view a listing, request dates, then receive a booking-status email. The intended administrator flow is: sign in, manage listings/availability, and approve, reject, or complete eligible bookings.

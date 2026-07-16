@@ -1,0 +1,29 @@
+"use client";
+
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+type Labels = { email: string; password: string; submit: string; phone: string; phoneSubmit: string; otp: string; verify: string; reset: string; resetSent: string; error: string };
+
+export function AuthForm({ mode, locale, labels }: { mode: "sign-in" | "sign-up"; locale: "en" | "fa" | "ps"; labels: Labels }) {
+  const [message, setMessage] = useState<string>();
+  const [phone, setPhone] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [pending, setPending] = useState(false);
+  async function emailSubmit(formData: FormData) {
+    setPending(true); setMessage(undefined);
+    const email = String(formData.get("email") ?? ""); const password = String(formData.get("password") ?? "");
+    const client = createClient();
+    const result = mode === "sign-up" ? await client.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/${locale}/account` } }) : await client.auth.signInWithPassword({ email, password });
+    setPending(false); setMessage(result.error ? labels.error : mode === "sign-up" ? labels.resetSent : "");
+    if (!result.error && mode === "sign-in") window.location.assign(`/${locale}/account`);
+  }
+  async function phoneSubmit(formData: FormData) {
+    setPending(true); setMessage(undefined); const client = createClient();
+    if (!otpSent) { const result = await client.auth.signInWithOtp({ phone }); setPending(false); setOtpSent(!result.error); setMessage(result.error ? labels.error : labels.resetSent); return; }
+    const result = await client.auth.verifyOtp({ phone, token: String(formData.get("otp") ?? ""), type: "sms" });
+    setPending(false); setMessage(result.error ? labels.error : ""); if (!result.error) window.location.assign(`/${locale}/account`);
+  }
+  async function reset() { const email = window.prompt(labels.email); if (!email) return; const result = await createClient().auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/${locale}/auth/reset-password` }); setMessage(result.error ? labels.error : labels.resetSent); }
+  return <div className="grid gap-6"><form action={emailSubmit} className="grid gap-4"><label className="grid gap-1.5"><span className="font-medium">{labels.email}</span><input className="min-h-11 rounded-md border bg-background px-3 py-2" name="email" required type="email" /></label><label className="grid gap-1.5"><span className="font-medium">{labels.password}</span><input className="min-h-11 rounded-md border bg-background px-3 py-2" minLength={8} name="password" required type="password" /></label><button className="min-h-11 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60" disabled={pending} type="submit">{labels.submit}</button></form><button className="text-sm font-medium text-primary underline" onClick={reset} type="button">{labels.reset}</button><form action={phoneSubmit} className="grid gap-3 border-t pt-5"><label className="grid gap-1.5"><span className="font-medium">{labels.phone}</span><input className="min-h-11 rounded-md border bg-background px-3 py-2" onChange={(event) => setPhone(event.target.value)} required type="tel" value={phone} /></label>{otpSent ? <label className="grid gap-1.5"><span className="font-medium">{labels.otp}</span><input className="min-h-11 rounded-md border bg-background px-3 py-2" inputMode="numeric" name="otp" required /></label> : null}<button className="min-h-11 rounded-md border px-4 font-semibold disabled:opacity-60" disabled={pending} type="submit">{otpSent ? labels.verify : labels.phoneSubmit}</button></form>{message ? <p aria-live="polite" className="text-sm text-muted-foreground">{message}</p> : null}</div>;
+}

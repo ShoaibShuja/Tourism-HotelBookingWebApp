@@ -17,3 +17,5 @@ All notable changes are documented here.
 - Typed static hotel and attraction fixtures plus three-locale public, contact, auth, account, and administration MVP routes.
 - Fixture coverage and a public navigation Playwright check.
 - Localized skip-link and shared visual-media accessibility coverage.
+- Supabase foundation migrations, RLS, private image storage policies, fixtures seed, and database verification scaffolding.
+- SSR session handling, email/password and phone OTP auth flows, recovery callback, protected account/admin routes, and typed public catalog repository fallback.
