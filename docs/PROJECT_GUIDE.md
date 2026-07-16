@@ -12,11 +12,15 @@ Excluded: online payments, hotel-owner accounts, multi-tenancy, advanced roles, 
 
 ## Technology summary
 
-Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Supabase, next-intl, and Vercel will form the core. The current starter uses npm. The planned locales are English, Dari, and Pashto.
+Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Supabase, next-intl, and Vercel form the core. Use pnpm. The supported locales are English, Dari, and Pashto.
 
 ## Folder guide
 
-- `app/`: application routes and UI (currently the starter application).
+- `src/app/`: locale-aware application routes and UI.
+- `src/components/`: shared UI and layout primitives.
+- `src/i18n/`: locale routing and request configuration.
+- `src/lib/`: environment, Supabase, and application utilities.
+- `messages/`: localized UI messages.
 - `public/`: public static assets.
 - `.agent/plans/`: accepted implementation plans.
 - `docs/`: owner/developer documentation.
@@ -24,14 +28,14 @@ Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Supabase, next-intl, an
 
 ## Local setup
 
-1. Install a supported Node.js version.
-2. Run `npm install`.
+1. Install Node.js 22 (the repository currently pins `>=20 <24` because the next-intl SWC plugin does not load under the local Node.js 24 runtime).
+2. Run `pnpm install`.
 3. Copy the future `.env.example` to `.env.local` and enter the required values.
-4. Run `npm run dev` and open the displayed local address.
+4. Run `pnpm dev` and open the displayed local address.
 
 ## Environment configuration
 
-No environment file is required at bootstrap. Supabase, email, and map configuration will be documented in `.env.example` once those integrations exist. Never commit `.env.local` or real credentials.
+Copy `.env.example` to `.env.local` before configuring Supabase or email. Never commit `.env.local` or real credentials. Public Supabase URL/publishable key may be exposed to the browser; service role and Resend keys are server-only.
 
 ## User and administrator manuals
 
@@ -39,7 +43,7 @@ These workflows will be added with their related features. The intended traveler
 
 ## Branding, content, maps, database, and storage
 
-Design tokens, translations, contact details, image procedures, map configuration, Supabase schema/storage, backups, recovery, and maintenance instructions will be documented as each area is implemented.
+Forest Green and Cream semantic tokens are defined in `src/app/globals.css`. Locale routes use `/en`, `/fa`, and `/ps`; Dari and Pashto render RTL. Generated Supabase types are written to `src/lib/supabase/database.types.ts` through `pnpm supabase:types` after the Supabase CLI and project are configured.
 
 ## Deployment and troubleshooting
 
@@ -48,3 +52,4 @@ The target host is Vercel. Deployment, backups, recovery, common problems, gloss
 ## Change history
 
 - 2026-07-16: Project product and engineering contract bootstrapped.
+- 2026-07-16: Locale-aware App Router, developer tooling, environment, and testing foundation added.
