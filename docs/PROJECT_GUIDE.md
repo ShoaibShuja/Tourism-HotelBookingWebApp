@@ -51,7 +51,7 @@ Forest Green and Cream semantic tokens are defined in `src/app/globals.css`. Loc
 
 ## Deployment and troubleshooting
 
-The target host is Vercel. Deployment, backups, recovery, common problems, glossary, and phase history will be expanded as infrastructure and features are added.
+The target host is Vercel. Run `pnpm dev` and open the displayed local address; the root URL redirects to `/en`. Do not create a top-level `app/` directory when this project uses `src/app/`, because Next.js will select it as the route root and the locale routes will return 404. Deployment, backups, recovery, common problems, glossary, and phase history will be expanded as infrastructure and features are added.
 
 ## Change history
 

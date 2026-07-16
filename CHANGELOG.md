@@ -4,6 +4,10 @@ All notable changes are documented here.
 
 ## Unreleased
 
+### Fixed
+
+- Restored discovery of the `src/app` route tree by moving the favicon out of a conflicting top-level `app` directory.
+
 ### Added
 
 - Durable product, engineering, planning, state, and owner-guide documentation for the Afghan tourism and hotel booking application.

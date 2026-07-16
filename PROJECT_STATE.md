@@ -1,6 +1,6 @@
 # Project State
 
-- Last updated: 2026-07-16
+- Last updated: 2026-07-17
 - Current phase: Static public MVP complete
 - Current branch: `design/public-mvp` from `develop`
 - Latest relevant commit: `ba9549f` test(ui): add public experience checks
@@ -35,6 +35,7 @@
 ## Validation status
 
 - Previously passed locally: `npm run lint`, `npm run typecheck`, and `node node_modules/vitest/vitest.mjs run` (1 test).
+- Route smoke check passed: `GET /` returns `307` to `/en`; `GET /en` returns `200` under `npm run dev`.
 - Current validation is blocked: pnpm is unavailable, the checked-in `node_modules` lacks TypeScript/Vitest/Next executables, and the installed Node.js 24 runtime cannot load next-intl's native SWC plugin for production build/browser E2E. Use Node.js 22 and `pnpm install --frozen-lockfile` before rerunning the full suite and visual review.
 - The package manifest configures the target pnpm commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build`.
 
@@ -42,6 +43,7 @@
 
 - Supabase migration/RLS work, authentication, real maps, approved listing photography, CI, deployment, and live forms remain deferred.
 - Fixture visual media is deliberately an accessible sample treatment after local editorial image generation did not return an asset in this environment. Replace it with licensed local photography before launch.
+- The custom not-found page has a missing `States.returnHome` translation key; this does not affect valid routes but should be corrected before release.
 - Local production build requires Node.js 22. The current workstation Node.js 24 runtime cannot load next-intl's native SWC plugin.
 
 ## Recommended next step
