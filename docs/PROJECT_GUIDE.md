@@ -47,6 +47,8 @@ Install the Supabase CLI, then run `supabase start`, `supabase db reset`, and `p
 
 The public catalog reads Supabase only when both public Supabase variables are configured; otherwise it deliberately uses the typed static fixtures for local UI onboarding. This fallback is not production inventory. Email/password is active through Supabase Auth. Phone OTP is implemented in the UI but requires a supported SMS provider, CAPTCHA, rate limits, and confirmed Afghan delivery before enabling it in Supabase.
 
+Public catalog reads are cached for five minutes with the `public-catalog` tag. Add `revalidateTag('public-catalog', 'max')` to each future administrator listing mutation so public cards and details refresh after catalog changes; account and administration reads are never cached.
+
 ## User and administrator manuals
 
 These workflows will be added with their related features. The intended traveler flow is: select language, search a destination, view a listing, request dates, then receive a booking-status email. The intended administrator flow is: sign in, manage listings/availability, and approve, reject, or complete eligible bookings.

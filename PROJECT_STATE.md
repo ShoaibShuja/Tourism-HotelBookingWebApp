@@ -12,6 +12,7 @@
 - Public, auth, account, and admin placeholder route groups with shared header/footer and state boundaries.
 - Initial Supabase client, environment, testing, Playwright, formatting, and shadcn configuration.
 - Static localized public discovery MVP: homepage, listings, listing details, contact, auth, account, admin, and state views backed by typed fixtures.
+- Supabase catalog repository with a five-minute public cache; it uses static fixtures only when local public Supabase configuration is absent.
 - Responsive navigation, locale switching, filters, gallery interaction, request-to-book presentation, semantic visual tokens, and reusable UI state components.
 
 ## Important decisions
