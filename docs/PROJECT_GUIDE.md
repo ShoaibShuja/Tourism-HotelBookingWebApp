@@ -43,6 +43,12 @@ Details use localized database content, private-storage signed image URLs, publi
 
 Copy `.env.example` to `.env.local` before configuring Supabase or email. Never commit `.env.local` or real credentials. Public Supabase URL/publishable key may be exposed to the browser; service role and Resend keys are server-only.
 
+## Trust and communication operations
+
+Favorites are owner-scoped. Completed bookings may produce one review each; the database derives the authenticated user and verifies the completed booking before insert. Contact inquiries are private to administrators, use a hidden honeypot, and apply a five-minute sender-email throttle.
+
+Booking notifications use the `notification_outbox` table and `supabase/functions/dispatch-notifications`. Set `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_NOTIFICATION_EMAIL`, and `NOTIFICATION_CRON_SECRET` as Supabase Edge Function secrets, then deploy with `supabase functions deploy dispatch-notifications`. Configure Supabase Cron or an equivalent trusted scheduler to call the function with `Authorization: Bearer <NOTIFICATION_CRON_SECRET>`. The function retries provider failures up to five times and records only delivery status, attempt count, provider message id, and safe error code. It sends no email locally unless the function is deployed and its secrets are set; inspect the outbox in local Supabase during development.
+
 ## Supabase development
 
 Install the Supabase CLI, then run `supabase start`, `supabase db reset`, and `pnpm supabase:types`. The checked-in migrations under `supabase/migrations/` are ordered and the fictional `supabase/seed.sql` is repeatable local-only data. Run `pnpm supabase:db:test` for database/RLS assertions when the CLI and local containers are available. Never run `supabase db reset` against a linked remote project.
