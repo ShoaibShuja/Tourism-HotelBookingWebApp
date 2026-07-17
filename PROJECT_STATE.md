@@ -3,7 +3,7 @@
 - Last updated: 2026-07-17
 - Current phase: Version 1.0 post-merge validation and deployment preparation
 - Current branch: `main`
-- Latest relevant changes: release build typecheck fix in the current commit; `1c36495` TypeScript config fix; `1acccc9` Vercel URL fallback; `e4fdc7d` explicit Supabase relationships; PR #12 merged `release/v1.0.0`
+- Latest relevant changes: `aaade2e` RLS administrator-helper permission fix; `fc2b284` release build typecheck fix; `1c36495` TypeScript config fix; `1acccc9` Vercel URL fallback; PR #12 merged `release/v1.0.0`
 
 ## Delivered capabilities
 
