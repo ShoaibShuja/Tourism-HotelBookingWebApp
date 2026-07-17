@@ -23,6 +23,7 @@
 ## Validation status
 
 - Source audit confirmed ordered migrations, private image buckets, callback route `/auth/callback`, OpenStreetMap CSP allowance, and generated robots/sitemap routes.
+- pnpm 11 CI uses `pnpm-workspace.yaml` to allow only the reviewed native dependency install scripts required by the locked dependency graph.
 - Current workstation has Node.js 24.18.0 and no Supabase CLI; Node 22 plus `pnpm install --frozen-lockfile` is required before meaningful lint, typecheck, test, E2E, build, migration, and Edge Function validation.
 - No Vercel, Supabase, DNS, Resend, or scheduler credentials were available; no external deployment or production migration has been attempted.
 

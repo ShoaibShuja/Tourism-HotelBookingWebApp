@@ -12,6 +12,7 @@
 
 - Completed the environment example with clear public versus Edge Function secret ownership.
 - Refreshed the developer quick start and release preparation records.
+- Added an explicit pnpm 11 allow-list for reviewed native dependency build scripts in CI.
 
 ## 2026-07-17
 

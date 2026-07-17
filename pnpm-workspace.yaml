@@ -1,0 +1,7 @@
+# Review native dependency install scripts explicitly. Unlisted packages remain blocked.
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
