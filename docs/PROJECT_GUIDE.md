@@ -35,7 +35,7 @@ Details use localized database content, private-storage signed image URLs, publi
 ## Local setup
 
 1. Install Node.js 22 (the repository currently pins `>=20 <24` because the next-intl SWC plugin does not load under the local Node.js 24 runtime).
-2. Run `pnpm install`.
+2. Run `pnpm install --frozen-lockfile`.
 3. Copy the future `.env.example` to `.env.local` and enter the required values.
 4. Run `pnpm dev` and open the displayed local address.
 
@@ -71,7 +71,7 @@ Forest Green and Cream semantic tokens are defined in `src/app/globals.css`. Loc
 
 ## Deployment and troubleshooting
 
-The target host is Vercel. Run `pnpm dev` and open the displayed local address; the root URL redirects to `/en`. Do not create a top-level `app/` directory when this project uses `src/app/`, because Next.js will select it as the route root and the locale routes will return 404. Deployment, backups, recovery, common problems, glossary, and phase history will be expanded as infrastructure and features are added.
+The target host is Vercel. Run `pnpm dev` and open the displayed local address; the root URL redirects to `/en`. Do not create a top-level `app/` directory when this project uses `src/app/`, because Next.js will select it as the route root and the locale routes will return 404. CI runs frozen install, formatting, lint, typecheck, unit tests, production build, and a production dependency audit on Node 22. Keep initial JavaScript below 200 KB per public route and avoid CLS above 0.1 in release review. Deployment, backups, recovery, common problems, glossary, and phase history will be expanded as infrastructure and features are added.
 
 ## Change history
 
