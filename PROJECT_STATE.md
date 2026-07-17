@@ -3,7 +3,7 @@
 - Last updated: 2026-07-17
 - Current phase: Version 1.0 post-merge validation and deployment preparation
 - Current branch: `main`
-- Latest relevant commits: PR #12 merged `release/v1.0.0`; release gates remain incomplete
+- Latest relevant commits: `1c36495` TypeScript config fix; `1acccc9` Vercel URL fallback; `e4fdc7d` explicit Supabase relationships; `84d6838` initial inference fix; PR #12 merged `release/v1.0.0`
 
 ## Delivered capabilities
 
@@ -25,15 +25,16 @@
 - Source audit confirmed ordered migrations, private image buckets, callback route `/auth/callback`, OpenStreetMap CSP allowance, and generated robots/sitemap routes.
 - Restored the Supabase database contract's required `Relationships` shape so the locked client no longer infers queried table rows as `never` during the Vercel build typecheck.
 - The Next.js TypeScript project excludes the separately validated Deno Edge Function.
+- A focused TypeScript 5.9.3 check against Supabase 2.110.6 passed for the favorites query after explicit per-table relationships were added; configuration JSON, TypeScript configuration loading, SEO transpilation, and `git diff --check` also passed.
 - pnpm 11 CI uses `pnpm-workspace.yaml` to allow only the reviewed native dependency install scripts required by the locked dependency graph.
-- Current workstation has Node.js 24.18.0 and no Supabase CLI; Node 22 plus `pnpm install --frozen-lockfile` is required before meaningful lint, typecheck, test, E2E, build, migration, and Edge Function validation.
+- Current workstation has Node.js 24.18.0, pnpm 11.9.0, an incomplete dependency install, and no Supabase CLI. Full local typecheck timed out, and the production-build attempt was blocked by dependency-download timeouts; Node 22 plus `pnpm install --frozen-lockfile` is still required for release evidence.
 - Phone OTP is hidden by default and requires explicit production configuration after provider acceptance testing.
 - Release PR #12 was merged to `main`; no tag was created because the required Node 22, Supabase, browser, and production validation evidence is still missing.
-- No Vercel, Supabase, DNS, Resend, or scheduler credentials were available; no external deployment or production migration has been attempted.
+- Vercel reached successful compilation for commit `84d6838` but failed its TypeScript phase on the former relationship shim. The corrective commits are on `origin/main`, but no later successful Vercel build has been recorded here. No production migration, DNS, Resend, or scheduler setup was performed in this thread.
 
 ## Remaining owner actions
 
-- Create/link the production Supabase and Vercel projects, configure values/secrets/redirect URLs, deploy migrations and the Edge Function, and configure DNS/HTTPS and a trusted scheduler.
+- Complete the production Supabase setup and Vercel environment values/redirect URLs, redeploy current `main`, deploy migrations and the Edge Function, and configure DNS/HTTPS and a trusted scheduler.
 - Verify a Resend sender domain, backups/restores, the production auth flow, and real email delivery.
 - Replace sample visual media with licensed photography and have Dari/Pashto copy reviewed by native speakers.
 
