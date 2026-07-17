@@ -67,4 +67,5 @@ export const inquirySchema = z.object({
   status: z.enum(["new", "in_progress", "closed"]),
   note: z.string().trim().max(4000).optional(),
 });
-export type ListingInput = z.infer<typeof listingSchema>;
+export type ListingFormInput = z.input<typeof listingSchema>;
+export type ListingInput = z.output<typeof listingSchema>;

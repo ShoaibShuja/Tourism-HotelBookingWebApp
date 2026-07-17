@@ -33,19 +33,19 @@ For a local database, install the Supabase CLI, run `supabase start`, then `supa
 
 Set public values in Vercel for **Production and Preview**. Put Edge Function secrets only in Supabase. Never commit `.env.local` or real values.
 
-| Variable                               | Visibility                           | Where it comes from                                   | Use                                                                            |
-| -------------------------------------- | ------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_SITE_URL`                 | Public, optional on Vercel           | Final custom HTTPS domain                             | Overrides the Vercel-generated URL for canonical URLs, sitemap, and robots.    |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Public                               | Supabase Dashboard: Connect or Settings > API         | Browser/server connection to this project.                                     |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public                               | Supabase Dashboard: Connect or Settings > API         | Browser/server public API access.                                              |
-| `NEXT_PUBLIC_PHONE_AUTH_ENABLED`       | Public                               | Set `true` only after SMS acceptance                  | Keeps phone OTP hidden unless the configured provider is ready for production. |
-| `SUPABASE_URL`                         | Server-only, supplied by Supabase    | Deployed Edge Function runtime                        | Function connection URL; do not set it in Vercel.                              |
-| `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, Edge Function           | Supabase Dashboard: Settings > API                    | Lets the notification function process its outbox.                             |
-| `RESEND_API_KEY`                       | Server-only, Edge Function           | Resend: API Keys                                      | Sends booking emails.                                                          |
-| `RESEND_FROM_EMAIL`                    | Server-only, Edge Function           | A mailbox on a verified Resend domain                 | The visible sender, such as `Bookings <bookings@example.com>`.                 |
-| `ADMIN_NOTIFICATION_EMAIL`             | Server-only, Edge Function           | Owner-controlled inbox                                | Receives new-booking alerts.                                                   |
-| `NOTIFICATION_CRON_SECRET`             | Server-only, Edge Function/scheduler | Generate a long random secret                         | Authorizes the scheduler call.                                                 |
-| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`   | Server-only, optional                | Generate once                                         | Needed only for multiple self-hosted Next.js instances, not normal Vercel use. |
+| Variable                               | Visibility                           | Where it comes from                           | Use                                                                            |
+| -------------------------------------- | ------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`                 | Public, optional on Vercel           | Final custom HTTPS domain                     | Overrides the Vercel-generated URL for canonical URLs, sitemap, and robots.    |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Public                               | Supabase Dashboard: Connect or Settings > API | Browser/server connection to this project.                                     |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public                               | Supabase Dashboard: Connect or Settings > API | Browser/server public API access.                                              |
+| `NEXT_PUBLIC_PHONE_AUTH_ENABLED`       | Public                               | Set `true` only after SMS acceptance          | Keeps phone OTP hidden unless the configured provider is ready for production. |
+| `SUPABASE_URL`                         | Server-only, supplied by Supabase    | Deployed Edge Function runtime                | Function connection URL; do not set it in Vercel.                              |
+| `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, Edge Function           | Supabase Dashboard: Settings > API            | Lets the notification function process its outbox.                             |
+| `RESEND_API_KEY`                       | Server-only, Edge Function           | Resend: API Keys                              | Sends booking emails.                                                          |
+| `RESEND_FROM_EMAIL`                    | Server-only, Edge Function           | A mailbox on a verified Resend domain         | The visible sender, such as `Bookings <bookings@example.com>`.                 |
+| `ADMIN_NOTIFICATION_EMAIL`             | Server-only, Edge Function           | Owner-controlled inbox                        | Receives new-booking alerts.                                                   |
+| `NOTIFICATION_CRON_SECRET`             | Server-only, Edge Function/scheduler | Generate a long random secret                 | Authorizes the scheduler call.                                                 |
+| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`   | Server-only, optional                | Generate once                                 | Needed only for multiple self-hosted Next.js instances, not normal Vercel use. |
 
 Production builds require the two public Supabase values. Until a custom domain exists, canonical URLs use Vercel's generated production URL. Set `NEXT_PUBLIC_SITE_URL` only after adding the custom HTTPS domain. The app intentionally has no Vercel service-role or Resend value; the blank secret entries in `.env.example` document the separate Supabase Edge Function configuration.
 
@@ -94,6 +94,8 @@ To deploy notifications: install/log in to the Supabase CLI, set the five Edge F
 
 Vercel supplies `VERCEL_PROJECT_PRODUCTION_URL`, using a `vercel.app` domain when no custom domain exists. After adding a custom domain, set `NEXT_PUBLIC_SITE_URL` to that final HTTPS origin. Supabase callbacks use the current browser origin, so every production and permitted preview callback URL must be allowed in Supabase.
 
+Before diagnosing a repeated build error, confirm the deployment log's commit matches the latest `main` commit. Redeploying an older commit repeats its old source errors even when newer fixes already exist in GitHub.
+
 ## 8. Release checklist
 
 Before approving `release/v1.0.0`, use Node 22 and run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm test:e2e`, and `pnpm build`. Review the three locales on mobile and desktop, including both RTL locales. Confirm the migration dry run, private storage policy behavior, auth callback URLs, Preview deployment, email delivery, backup/restore, and trusted notification scheduler.
@@ -138,9 +140,11 @@ Open `/{locale}/admin`. Add a hotel or attraction as a draft, complete English/D
 
 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm test:e2e`, and `pnpm build` under Node 22 after `pnpm install --frozen-lockfile`.
 
+When a typed Supabase query switches between related tables, keep each table paired with its literal foreign-key column inside the same narrowed branch. Independent table and column unions can fail the production TypeScript check even when both runtime combinations are valid.
+
 | Problem                                         | Likely fix                                                                                                      |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Build says a public production value is missing | Add both required public Supabase values in the relevant Vercel environment and redeploy.                      |
+| Build says a public production value is missing | Add both required public Supabase values in the relevant Vercel environment and redeploy.                       |
 | Auth email returns to the wrong page            | Correct Site URL and allowed `/auth/callback` URLs in Supabase.                                                 |
 | `/en/admin` redirects to Account                | The signed-in user is not in `administrator_users`; grant safely through the SQL Editor.                        |
 | Image upload fails                              | Check administrator membership, private bucket policies, 8 MB maximum, image format, and required path pattern. |

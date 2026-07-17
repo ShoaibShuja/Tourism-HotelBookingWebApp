@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Preserved Supabase table/foreign-key type correlation across administrator and public catalog queries so Vercel can type-check every narrowed query path.
+- Aligned React Hook Form with Zod's coerced input and parsed output types, and adapted the legacy discovery fixture component to the production card contract.
+- Corrected the six-week booking availability window and reused existing common translations in localized error and not-found pages.
 - Restored Supabase query type inference in production builds by making the checked-in database contract compatible with the locked Supabase client.
 - Excluded the Deno Edge Function from the Next.js TypeScript project and allowed Vercel's generated production URL until a custom domain is configured.
 - Removed the deprecated TypeScript `baseUrl` setting while preserving the `@/*` source alias.

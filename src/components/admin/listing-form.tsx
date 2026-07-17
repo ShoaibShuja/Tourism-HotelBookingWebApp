@@ -3,8 +3,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { saveListing, setListingActive } from "@/app/actions/admin";
-import { listingSchema, type ListingInput } from "@/lib/admin/schema";
+import { saveListing } from "@/app/actions/admin";
+import {
+  listingSchema,
+  type ListingFormInput,
+  type ListingInput,
+} from "@/lib/admin/schema";
 type Ref = { id: number | string; name: string; provinceId?: number };
 export function ListingForm({
   locale,
@@ -18,7 +22,7 @@ export function ListingForm({
   initial?: Partial<ListingInput>;
 }) {
   const router = useRouter();
-  const form = useForm<ListingInput>({
+  const form = useForm<ListingFormInput, unknown, ListingInput>({
     resolver: zodResolver(listingSchema),
     defaultValues: {
       kind,
@@ -160,7 +164,7 @@ export function ListingForm({
           ) : null}
         </div>
       </section>
-      {["en", "fa", "ps"].map((language) => (
+      {(["en", "fa", "ps"] as const).map((language) => (
         <section className="bg-surface rounded-lg border p-5" key={language}>
           <h2 className="text-xl font-semibold">{language.toUpperCase()} content</h2>
           <div className="mt-4 grid gap-3">

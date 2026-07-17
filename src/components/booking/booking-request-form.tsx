@@ -1,12 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { createBookingRequest } from "@/app/actions/booking";
 import { dateRangesOverlap } from "@/lib/booking/dates";
-import { bookingRequestSchema, type BookingRequestInput } from "@/lib/booking/schema";
+import {
+  bookingRequestSchema,
+  type BookingRequestFormInput,
+  type BookingRequestInput,
+} from "@/lib/booking/schema";
 import type { UnavailableRange } from "@/lib/catalog/repository";
 
 type Labels = {
@@ -43,14 +47,14 @@ export function BookingRequestForm({
   defaults: { name: string; email: string };
   labels: Labels;
 }) {
-  const token = useRef(
+  const [token] = useState(() =>
     typeof crypto === "undefined"
       ? "00000000-0000-4000-8000-000000000000"
       : crypto.randomUUID(),
   );
   const [message, setMessage] = useState<string>();
   const router = useRouter();
-  const form = useForm<BookingRequestInput>({
+  const form = useForm<BookingRequestFormInput, unknown, BookingRequestInput>({
     resolver: zodResolver(bookingRequestSchema),
     defaultValues: {
       hotelId,
@@ -58,7 +62,7 @@ export function BookingRequestForm({
       guestName: defaults.name,
       contactEmail: defaults.email,
       contactPhone: "",
-      requestToken: token.current,
+      requestToken: token,
     },
   });
   async function submit(values: BookingRequestInput) {
@@ -86,7 +90,7 @@ export function BookingRequestForm({
             : labels.failed,
     );
   }
-  const error = (field: keyof BookingRequestInput) =>
+  const error = (field: keyof BookingRequestFormInput) =>
     form.formState.errors[field]?.message ? labels.invalid : undefined;
   return (
     <form className="mt-4 grid gap-3" onSubmit={form.handleSubmit(submit)}>

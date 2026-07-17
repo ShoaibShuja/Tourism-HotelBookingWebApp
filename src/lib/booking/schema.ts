@@ -26,5 +26,6 @@ export const profileSchema = z.object({
   preferredLocale: z.enum(["en", "fa", "ps"]),
 });
 
-export type BookingRequestInput = z.infer<typeof bookingRequestSchema>;
+export type BookingRequestFormInput = z.input<typeof bookingRequestSchema>;
+export type BookingRequestInput = z.output<typeof bookingRequestSchema>;
 export type ProfileInput = z.infer<typeof profileSchema>;

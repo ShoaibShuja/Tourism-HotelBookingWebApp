@@ -7,6 +7,7 @@ export default function Error({
   reset: () => void;
 }) {
   const t = useTranslations("States");
+  const common = useTranslations("Common");
   return (
     <section className="shell section-space">
       <div className="bg-surface max-w-lg rounded-lg border p-6">
@@ -17,7 +18,7 @@ export default function Error({
           onClick={reset}
           type="button"
         >
-          {t("retry")}
+          {common("retry")}
         </button>
       </div>
     </section>

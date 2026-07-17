@@ -20,8 +20,6 @@ const PAGE_SIZE = 12;
 
 type CityRow = Database["public"]["Tables"]["cities"]["Row"];
 type ProvinceRow = Database["public"]["Tables"]["provinces"]["Row"];
-type HotelRow = Database["public"]["Tables"]["hotels"]["Row"];
-type AttractionRow = Database["public"]["Tables"]["attractions"]["Row"];
 
 export class CatalogUnavailableError extends Error {
   constructor() {
@@ -164,9 +162,25 @@ async function matchingIds(
   filters: CatalogFilters,
 ) {
   if (!filters.q && !filters.category) return null;
-  const table = kind === "hotel" ? "hotel_translations" : "attraction_translations";
-  const foreignKey = kind === "hotel" ? "hotel_id" : "attraction_id";
-  let query = publicClient().from(table).select(foreignKey).eq("locale", locale);
+  if (kind === "hotel") {
+    let query = publicClient()
+      .from("hotel_translations")
+      .select("hotel_id")
+      .eq("locale", locale);
+    if (filters.q)
+      query = query.textSearch("search_document", filters.q, {
+        config: "simple",
+        type: "websearch",
+      });
+    if (filters.category) query = query.eq("category", filters.category);
+    const { data, error } = await query;
+    if (error) throw error;
+    return data.map((row) => row.hotel_id);
+  }
+  let query = publicClient()
+    .from("attraction_translations")
+    .select("attraction_id")
+    .eq("locale", locale);
   if (filters.q)
     query = query.textSearch("search_document", filters.q, {
       config: "simple",
@@ -175,7 +189,193 @@ async function matchingIds(
   if (filters.category) query = query.eq("category", filters.category);
   const { data, error } = await query;
   if (error) throw error;
-  return data.map((row) => row[foreignKey]);
+  return data.map((row) => row.attraction_id);
+}
+
+async function cardTranslations(
+  supabase: ReturnType<typeof publicClient>,
+  kind: CatalogKind,
+  locale: AppLocale,
+  recordIds: string[],
+) {
+  if (kind === "hotel") {
+    const { data, error } = await supabase
+      .from("hotel_translations")
+      .select("hotel_id, title, summary, category, address")
+      .eq("locale", locale)
+      .in("hotel_id", recordIds);
+    if (error) throw error;
+    return data.map(({ hotel_id, ...translation }) => ({
+      ...translation,
+      listingId: hotel_id,
+    }));
+  }
+  const { data, error } = await supabase
+    .from("attraction_translations")
+    .select("attraction_id, title, summary, category")
+    .eq("locale", locale)
+    .in("attraction_id", recordIds);
+  if (error) throw error;
+  return data.map(({ attraction_id, ...translation }) => ({
+    ...translation,
+    address: null,
+    listingId: attraction_id,
+  }));
+}
+
+async function cardImages(
+  supabase: ReturnType<typeof publicClient>,
+  kind: CatalogKind,
+  recordIds: string[],
+) {
+  if (kind === "hotel") {
+    const { data, error } = await supabase
+      .from("hotel_images")
+      .select("hotel_id, storage_path, alt_en, alt_fa, alt_ps, display_order, is_cover")
+      .in("hotel_id", recordIds)
+      .order("is_cover", { ascending: false })
+      .order("display_order");
+    if (error) throw error;
+    return data.map(({ hotel_id, ...image }) => ({ ...image, listingId: hotel_id }));
+  }
+  const { data, error } = await supabase
+    .from("attraction_images")
+    .select(
+      "attraction_id, storage_path, alt_en, alt_fa, alt_ps, display_order, is_cover",
+    )
+    .in("attraction_id", recordIds)
+    .order("is_cover", { ascending: false })
+    .order("display_order");
+  if (error) throw error;
+  return data.map(({ attraction_id, ...image }) => ({
+    ...image,
+    listingId: attraction_id,
+  }));
+}
+
+async function detailTranslation(
+  supabase: ReturnType<typeof publicClient>,
+  kind: CatalogKind,
+  locale: AppLocale,
+  recordId: string,
+) {
+  if (kind === "hotel") {
+    const { data, error } = await supabase
+      .from("hotel_translations")
+      .select("title, summary, description, category, address")
+      .eq("hotel_id", recordId)
+      .eq("locale", locale)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+  const { data, error } = await supabase
+    .from("attraction_translations")
+    .select("title, summary, description, category")
+    .eq("attraction_id", recordId)
+    .eq("locale", locale)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? { ...data, address: null } : null;
+}
+
+async function detailImages(
+  supabase: ReturnType<typeof publicClient>,
+  kind: CatalogKind,
+  recordId: string,
+) {
+  const { data, error } =
+    kind === "hotel"
+      ? await supabase
+          .from("hotel_images")
+          .select("storage_path, alt_en, alt_fa, alt_ps, display_order")
+          .eq("hotel_id", recordId)
+          .order("display_order")
+      : await supabase
+          .from("attraction_images")
+          .select("storage_path, alt_en, alt_fa, alt_ps, display_order")
+          .eq("attraction_id", recordId)
+          .order("display_order");
+  if (error) throw error;
+  return data;
+}
+
+async function catalogPageRecords(
+  supabase: ReturnType<typeof publicClient>,
+  kind: CatalogKind,
+  filters: CatalogFilters,
+  cityIds: number[] | null,
+  ids: string[] | null,
+  start: number,
+  end: number,
+) {
+  if (kind === "hotel") {
+    let query = supabase
+      .from("hotels")
+      .select("id, slug, city_id, star_rating, base_price_afn, latitude, longitude", {
+        count: "exact",
+      })
+      .eq("is_active", true);
+    if (cityIds) query = query.in("city_id", cityIds);
+    if (ids) query = query.in("id", ids);
+    if (filters.minPrice !== undefined)
+      query = query.gte("base_price_afn", filters.minPrice);
+    if (filters.maxPrice !== undefined)
+      query = query.lte("base_price_afn", filters.maxPrice);
+    if (filters.minStars !== undefined)
+      query = query.gte("star_rating", filters.minStars);
+    const { data, error, count } = await query
+      .order("base_price_afn")
+      .order("id")
+      .range(start, end);
+    if (error) throw error;
+    return { records: data, count };
+  }
+  let query = supabase
+    .from("attractions")
+    .select("id, slug, city_id, latitude, longitude", { count: "exact" })
+    .eq("is_active", true);
+  if (cityIds) query = query.in("city_id", cityIds);
+  if (ids) query = query.in("id", ids);
+  const { data, error, count } = await query.order("slug").order("id").range(start, end);
+  if (error) throw error;
+  return {
+    records: data.map((record) => ({
+      ...record,
+      base_price_afn: null,
+      star_rating: null,
+    })),
+    count,
+  };
+}
+
+async function catalogDetailRecord(
+  supabase: ReturnType<typeof publicClient>,
+  kind: CatalogKind,
+  slug: string,
+) {
+  if (kind === "hotel") {
+    const { data, error } = await supabase
+      .from("hotels")
+      .select(
+        "id, slug, city_id, star_rating, base_price_afn, max_guests, latitude, longitude",
+      )
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+  const { data, error } = await supabase
+    .from("attractions")
+    .select("id, slug, city_id, latitude, longitude")
+    .eq("slug", slug)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (error) throw error;
+  return data
+    ? { ...data, base_price_afn: null, max_guests: null, star_rating: null }
+    : null;
 }
 
 function reviewSummary(rows: Array<{ hotel_id: string; rating: number }>, id: string) {
@@ -203,33 +403,15 @@ export async function getCatalogPage({
   const start = (filters.page - 1) * PAGE_SIZE;
   const end = start + PAGE_SIZE - 1;
   const supabase = publicClient();
-  const table = kind === "hotel" ? "hotels" : "attractions";
-  let query = supabase
-    .from(table)
-    .select(
-      kind === "hotel"
-        ? "id, slug, city_id, star_rating, base_price_afn, latitude, longitude"
-        : "id, slug, city_id, latitude, longitude",
-      { count: "exact" },
-    )
-    .eq("is_active", true);
-  if (cityIds) query = query.in("city_id", cityIds);
-  if (ids) query = query.in("id", ids);
-  if (kind === "hotel" && filters.minPrice !== undefined)
-    query = query.gte("base_price_afn", filters.minPrice);
-  if (kind === "hotel" && filters.maxPrice !== undefined)
-    query = query.lte("base_price_afn", filters.maxPrice);
-  if (kind === "hotel" && filters.minStars !== undefined)
-    query = query.gte("star_rating", filters.minStars);
-  const {
-    data: records,
-    error,
-    count,
-  } = await query
-    .order(kind === "hotel" ? "base_price_afn" : "slug")
-    .order("id")
-    .range(start, end);
-  if (error) throw error;
+  const { records, count } = await catalogPageRecords(
+    supabase,
+    kind,
+    filters,
+    cityIds,
+    ids,
+    start,
+    end,
+  );
   const recordIds = records.map((record) => record.id);
   if (!recordIds.length)
     return {
@@ -239,25 +421,10 @@ export async function getCatalogPage({
       pageCount: Math.ceil((count ?? 0) / PAGE_SIZE),
       total: count ?? 0,
     };
-  const translationTable =
-    kind === "hotel" ? "hotel_translations" : "attraction_translations";
-  const imageTable = kind === "hotel" ? "hotel_images" : "attraction_images";
-  const foreignKey = kind === "hotel" ? "hotel_id" : "attraction_id";
   const imageBucket = kind === "hotel" ? "hotel-images" : "attraction-images";
-  const [translationsResult, imagesResult, reviewsResult] = await Promise.all([
-    supabase
-      .from(translationTable)
-      .select(`${foreignKey}, title, summary, category, address`)
-      .eq("locale", locale)
-      .in(foreignKey, recordIds),
-    supabase
-      .from(imageTable)
-      .select(
-        `${foreignKey}, storage_path, alt_en, alt_fa, alt_ps, display_order, is_cover`,
-      )
-      .in(foreignKey, recordIds)
-      .order("is_cover", { ascending: false })
-      .order("display_order"),
+  const [translations, images, reviewsResult] = await Promise.all([
+    cardTranslations(supabase, kind, locale, recordIds),
+    cardImages(supabase, kind, recordIds),
     kind === "hotel"
       ? supabase
           .from("reviews")
@@ -266,17 +433,16 @@ export async function getCatalogPage({
           .eq("is_visible", true)
       : Promise.resolve({ data: [], error: null }),
   ]);
-  if (translationsResult.error || imagesResult.error || reviewsResult.error)
-    throw translationsResult.error ?? imagesResult.error ?? reviewsResult.error;
+  if (reviewsResult.error) throw reviewsResult.error;
   const translationById = new Map(
-    translationsResult.data.map((translation) => [translation[foreignKey], translation]),
+    translations.map((translation) => [translation.listingId, translation]),
   );
   const cityById = new Map(cities.map((city) => [city.id, city]));
   const provinceById = new Map(provinces.map((province) => [province.id, province]));
   const coverById = new Map<string, CatalogImage>();
-  const covers = imagesResult.data.filter((image) => !coverById.has(image[foreignKey]));
+  const covers = images.filter((image) => !coverById.has(image.listingId));
   const signedCovers = await signedImages(imageBucket, covers, locale);
-  covers.forEach((image, index) => coverById.set(image[foreignKey], signedCovers[index]));
+  covers.forEach((image, index) => coverById.set(image.listingId, signedCovers[index]));
   const reviews = reviewsResult.data;
   const items = records.flatMap((record) => {
     const translation = translationById.get(record.id);
@@ -326,79 +492,36 @@ export async function getCatalogDetail(
   slug: string,
 ): Promise<CatalogDetail | null> {
   const supabase = publicClient();
-  const table = kind === "hotel" ? "hotels" : "attractions";
-  const translationTable =
-    kind === "hotel" ? "hotel_translations" : "attraction_translations";
-  const imageTable = kind === "hotel" ? "hotel_images" : "attraction_images";
-  const foreignKey = kind === "hotel" ? "hotel_id" : "attraction_id";
   const imageBucket = kind === "hotel" ? "hotel-images" : "attraction-images";
-  const { data: record, error } = await supabase
-    .from(table)
-    .select(
-      kind === "hotel"
-        ? "id, slug, city_id, star_rating, base_price_afn, max_guests, latitude, longitude"
-        : "id, slug, city_id, latitude, longitude",
-    )
-    .eq("slug", slug)
-    .eq("is_active", true)
-    .maybeSingle();
-  if (error) throw error;
+  const record = await catalogDetailRecord(supabase, kind, slug);
   if (!record) return null;
-  const [
-    translationResult,
-    cityResult,
-    imagesResult,
-    reviewsResult,
-    amenitiesLinkResult,
-  ] = await Promise.all([
-    supabase
-      .from(translationTable)
-      .select(
-        kind === "hotel"
-          ? "title, summary, description, category, address"
-          : "title, summary, description, category",
-      )
-      .eq(foreignKey, record.id)
-      .eq("locale", locale)
-      .maybeSingle(),
-    supabase
-      .from("cities")
-      .select("id, province_id, slug, name_en, name_fa, name_ps, created_at, updated_at")
-      .eq("id", record.city_id)
-      .maybeSingle(),
-    supabase
-      .from(imageTable)
-      .select("storage_path, alt_en, alt_fa, alt_ps, display_order")
-      .eq(foreignKey, record.id)
-      .order("display_order"),
-    kind === "hotel"
-      ? supabase
-          .from("reviews")
-          .select("hotel_id, rating, title, body, created_at")
-          .eq("hotel_id", record.id)
-          .eq("is_visible", true)
-          .order("created_at", { ascending: false })
-          .limit(5)
-      : Promise.resolve({ data: [], error: null }),
-    kind === "hotel"
-      ? supabase.from("hotel_amenities").select("amenity_id").eq("hotel_id", record.id)
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-  if (
-    translationResult.error ||
-    cityResult.error ||
-    imagesResult.error ||
-    reviewsResult.error ||
-    amenitiesLinkResult.error
-  )
-    throw (
-      translationResult.error ??
-      cityResult.error ??
-      imagesResult.error ??
-      reviewsResult.error ??
-      amenitiesLinkResult.error
-    );
-  if (!translationResult.data || !cityResult.data) return null;
+  const [translation, cityResult, imagesData, reviewsResult, amenitiesLinkResult] =
+    await Promise.all([
+      detailTranslation(supabase, kind, locale, record.id),
+      supabase
+        .from("cities")
+        .select(
+          "id, province_id, slug, name_en, name_fa, name_ps, created_at, updated_at",
+        )
+        .eq("id", record.city_id)
+        .maybeSingle(),
+      detailImages(supabase, kind, record.id),
+      kind === "hotel"
+        ? supabase
+            .from("reviews")
+            .select("hotel_id, rating, title, body, created_at")
+            .eq("hotel_id", record.id)
+            .eq("is_visible", true)
+            .order("created_at", { ascending: false })
+            .limit(5)
+        : Promise.resolve({ data: [], error: null }),
+      kind === "hotel"
+        ? supabase.from("hotel_amenities").select("amenity_id").eq("hotel_id", record.id)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+  if (cityResult.error || reviewsResult.error || amenitiesLinkResult.error)
+    throw cityResult.error ?? reviewsResult.error ?? amenitiesLinkResult.error;
+  if (!translation || !cityResult.data) return null;
   const { data: province, error: provinceError } = await supabase
     .from("provinces")
     .select("id, slug, name_en, name_fa, name_ps, created_at, updated_at")
@@ -414,7 +537,7 @@ export async function getCatalogDetail(
         .in("id", amenityIds)
     : { data: [], error: null };
   if (amenitiesError) throw amenitiesError;
-  const images = await signedImages(imageBucket, imagesResult.data, locale);
+  const images = await signedImages(imageBucket, imagesData, locale);
   const reviews: CatalogReview[] = reviewsResult.data.map((review) => ({
     rating: review.rating,
     title: review.title,
@@ -425,16 +548,14 @@ export async function getCatalogDetail(
     kind === "hotel"
       ? reviewSummary(reviewsResult.data, record.id)
       : { reviewCount: 0, averageRating: null };
-  const address =
-    "address" in translationResult.data ? translationResult.data.address : null;
   return {
     id: record.id,
     kind,
     slug: record.slug,
-    title: translationResult.data.title,
-    summary: translationResult.data.summary,
-    description: translationResult.data.description,
-    category: translationResult.data.category,
+    title: translation.title,
+    summary: translation.summary,
+    description: translation.description,
+    category: translation.category,
     location: {
       city: localizedName(cityResult.data, locale),
       citySlug: cityResult.data.slug,
@@ -442,7 +563,7 @@ export async function getCatalogDetail(
       provinceSlug: province.slug,
       latitude: record.latitude,
       longitude: record.longitude,
-      address,
+      address: translation.address,
     },
     images,
     image: images[0] ?? null,

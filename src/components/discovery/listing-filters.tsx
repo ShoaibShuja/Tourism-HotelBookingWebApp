@@ -42,7 +42,7 @@ export function ListingFilters({
             className="text-muted-foreground absolute start-3 top-1/2 size-5 -translate-y-1/2"
           />
           <input
-            className="bg-background min-h-11 w-full rounded-md border py-2 pe-3 ps-10"
+            className="bg-background min-h-11 w-full rounded-md border py-2 ps-10 pe-3"
             onChange={(event) => setQuery(event.target.value)}
             placeholder={labels.search}
             type="search"
@@ -56,7 +56,7 @@ export function ListingFilters({
             className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
           />
           <select
-            className="bg-background min-h-11 w-full appearance-none rounded-md border py-2 pe-8 ps-9"
+            className="bg-background min-h-11 w-full appearance-none rounded-md border py-2 ps-9 pe-8"
             onChange={(event) => setLocation(event.target.value)}
             value={location}
           >
@@ -89,8 +89,30 @@ export function ListingFilters({
                 from: labels.from,
                 perNight: labels.perNight,
                 reviews: labels.reviews,
+                noReviews: labels.noReviews,
               }}
-              listing={listing}
+              listing={{
+                id: listing.id,
+                kind: listing.kind,
+                slug: listing.slug,
+                title: listing.title[locale],
+                summary: listing.summary[locale],
+                category: listing.category[locale],
+                location: {
+                  city: listing.location[locale],
+                  citySlug: "",
+                  province: "",
+                  provinceSlug: "",
+                  latitude: null,
+                  longitude: null,
+                  address: null,
+                },
+                image: null,
+                priceFrom: listing.priceFrom ?? null,
+                starRating: listing.kind === "hotel" ? listing.rating : null,
+                reviewCount: listing.reviews,
+                averageRating: listing.rating,
+              }}
               locale={locale}
             />
           ))}

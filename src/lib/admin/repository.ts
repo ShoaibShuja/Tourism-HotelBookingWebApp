@@ -74,24 +74,39 @@ export async function getAdminListings(
   locale: AppLocale,
 ) {
   const table = kind === "hotel" ? "hotels" : "attractions";
-  const translationTable =
-    kind === "hotel" ? "hotel_translations" : "attraction_translations";
-  const key = kind === "hotel" ? "hotel_id" : "attraction_id";
   const { data: rows, error } = await supabase
     .from(table)
     .select("id, slug, city_id, is_active, created_at")
     .order("created_at", { ascending: false });
   if (error) throw error;
   const ids = rows.map((row) => row.id);
-  const { data: translations, error: translationError } = ids.length
-    ? await supabase
-        .from(translationTable)
-        .select(`${key}, title, category`)
-        .eq("locale", locale)
-        .in(key, ids)
-    : { data: [], error: null };
-  if (translationError) throw translationError;
-  const byId = new Map((translations ?? []).map((row) => [row[key], row]));
+  let translations: Array<{ listingId: string; title: string; category: string }> = [];
+  if (ids.length && kind === "hotel") {
+    const result = await supabase
+      .from("hotel_translations")
+      .select("hotel_id, title, category")
+      .eq("locale", locale)
+      .in("hotel_id", ids);
+    if (result.error) throw result.error;
+    translations = result.data.map(({ hotel_id, ...translation }) => ({
+      ...translation,
+      listingId: hotel_id,
+    }));
+  } else if (ids.length) {
+    const result = await supabase
+      .from("attraction_translations")
+      .select("attraction_id, title, category")
+      .eq("locale", locale)
+      .in("attraction_id", ids);
+    if (result.error) throw result.error;
+    translations = result.data.map(({ attraction_id, ...translation }) => ({
+      ...translation,
+      listingId: attraction_id,
+    }));
+  }
+  const byId = new Map(
+    translations.map((translation) => [translation.listingId, translation]),
+  );
   return rows.map((row) => ({
     ...row,
     title: byId.get(row.id)?.title ?? row.slug,

@@ -24,11 +24,7 @@ export function addDays(date: string, days: number) {
 export function monthWindow(today: string) {
   const [year, month] = today.split("-").map(Number);
   const start = `${year}-${String(month).padStart(2, "0")}-01`;
-  const nextMonth =
-    month === 12
-      ? `${year + 1}-01-01`
-      : `${year}-${String(month + 1).padStart(2, "0")}-01`;
-  return { start, end: addDays(nextMonth, 42) };
+  return { start, end: addDays(start, 42) };
 }
 
 export function dateRangesOverlap(

@@ -44,7 +44,7 @@ export async function saveListing(
   const parsed = listingSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: "invalid" };
   const data = parsed.data;
-  const { supabase, user } = await requireAdministrator(locale);
+  const { supabase } = await requireAdministrator(locale);
   const base = {
     slug: data.slug,
     city_id: data.cityId,
@@ -122,12 +122,16 @@ export async function setListingActive(
   const { supabase } = await requireAdministrator(locale);
   const table = kind === "hotel" ? "hotels" : "attractions";
   if (active) {
-    const imageTable = kind === "hotel" ? "hotel_images" : "attraction_images";
-    const key = kind === "hotel" ? "hotel_id" : "attraction_id";
-    const { count, error } = await supabase
-      .from(imageTable)
-      .select("id", { count: "exact", head: true })
-      .eq(key, id);
+    const { count, error } =
+      kind === "hotel"
+        ? await supabase
+            .from("hotel_images")
+            .select("id", { count: "exact", head: true })
+            .eq("hotel_id", id)
+        : await supabase
+            .from("attraction_images")
+            .select("id", { count: "exact", head: true })
+            .eq("attraction_id", id);
     if (error) return { ok: false, code: "failed" };
     if (!count) return { ok: false, code: "invalid" };
   }
@@ -234,24 +238,39 @@ export async function registerListingImage(
     !Object.values(input.alt).every((value) => value.trim())
   )
     return { ok: false, code: "invalid" };
-  const table = input.kind === "hotel" ? "hotel_images" : "attraction_images";
-  const key = input.kind === "hotel" ? "hotel_id" : "attraction_id";
-  if (input.cover) {
-    const clear = await supabase
-      .from(table)
-      .update({ is_cover: false })
-      .eq(key, input.listingId);
-    if (clear.error) return { ok: false, code: "failed" };
-  }
-  const { error } = await supabase.from(table).insert({
-    [key]: input.listingId,
+  const image = {
     storage_path: input.path,
     alt_en: input.alt.en.trim(),
     alt_fa: input.alt.fa.trim(),
     alt_ps: input.alt.ps.trim(),
     display_order: input.order,
     is_cover: input.cover,
-  });
+  };
+  if (input.kind === "hotel") {
+    if (input.cover) {
+      const clear = await supabase
+        .from("hotel_images")
+        .update({ is_cover: false })
+        .eq("hotel_id", input.listingId);
+      if (clear.error) return { ok: false, code: "failed" };
+    }
+    const { error } = await supabase
+      .from("hotel_images")
+      .insert({ ...image, hotel_id: input.listingId });
+    return error
+      ? { ok: false, code: error.code === "42501" ? "unauthorized" : "failed" }
+      : { ok: true };
+  }
+  if (input.cover) {
+    const clear = await supabase
+      .from("attraction_images")
+      .update({ is_cover: false })
+      .eq("attraction_id", input.listingId);
+    if (clear.error) return { ok: false, code: "failed" };
+  }
+  const { error } = await supabase
+    .from("attraction_images")
+    .insert({ ...image, attraction_id: input.listingId });
   return error
     ? { ok: false, code: error.code === "42501" ? "unauthorized" : "failed" }
     : { ok: true };
