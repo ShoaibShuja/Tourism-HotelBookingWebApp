@@ -1,57 +1,37 @@
 # Project State
 
 - Last updated: 2026-07-17
-- Current phase: Production hardening, awaiting Node 22/local Supabase validation
-- Current branch: `hardening/production-quality`
-- Latest relevant commit: production quality safeguards in progress
+- Current phase: Deployment preparation and owner operating documentation
+- Current branch: `release/deployment-preparation`
+- Latest relevant commit: pending focused deployment documentation commits
 
-## Current capabilities
+## Delivered capabilities
 
-- Next.js 16 App Router foundation organized under `src/`.
-- Locale-prefixed English, Dari, and Pashto routes with LTR/RTL document direction.
-- Public, auth, account, and admin placeholder route groups with shared header/footer and state boundaries.
-- Initial Supabase client, environment, testing, Playwright, formatting, and shadcn configuration.
-- Static localized public discovery MVP: homepage, listings, listing details, contact, auth, account, admin, and state views backed by typed fixtures.
-- Supabase catalog repository with typed public queries and no fixture fallback for catalog routes.
-- Server-rendered, database-backed hotel and attraction discovery with localized Postgres search, URL filters, stable pagination, signed storage images, detail maps, and localized SEO.
-- Responsive navigation, locale switching, filters, gallery interaction, request-to-book presentation, semantic visual tokens, and reusable UI state components.
-- Database-enforced favorites, completed-stay reviews, private contact inquiries, and a durable email notification outbox with a Resend Edge Function.
-- Protected administrator overview, listing, booking, availability, and inquiry routes with server-side role checks.
+- Locale-prefixed English, Dari, and Pashto Next.js routes with RTL support.
+- Database-backed public hotel/attraction discovery, search, filters, signed images, maps, metadata, and sitemap/robots.
+- Request-to-book stays, account history, favorites, completed-stay reviews, contact inquiries, and notification outbox.
+- Protected administrator listing, image, availability, booking, and inquiry workflows.
+- Supabase RLS, private image buckets, upload constraints, booking invariants/rate limit, CI, and response security headers.
 
-## Important decisions
+## Production configuration
 
-- Product scope and exclusions are defined in `AGENTS.md`.
-- pnpm is the approved package manager for this repository.
-- Target locales are English (`en`), Dari (`fa`), and Pashto (`ps`); `fa` and `ps` are RTL.
-- Booking is request-to-book only, paid at the property.
-
-## Database migration state
-
-- Ordered Supabase migrations, RLS policies, private listing image buckets, seed scaffolding, typed database contract, and public catalog indexes now exist. Apply them only through a local Supabase project or reviewed remote migration workflow. Public discovery requires public Supabase variables and does not fall back to fixtures.
-
-## Required environment variables
-
-- None are configured at bootstrap.
-- Before Supabase work: public Supabase URL and publishable/anon key; server-only Supabase service credentials only where strictly required.
-- Before email work: Resend API key or Supabase SMTP configuration.
-- Public maps use no-key OpenStreetMap embeds. Do not add a provider token unless the map approach changes.
+- Vercel requires `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production and Preview; a production build now rejects missing values.
+- Supabase holds database migrations, Auth callback allow-list, private storage buckets, and all notification function secrets.
+- `dispatch-notifications` uses a trusted scheduler bearer secret because its gateway JWT check is disabled by `supabase/config.toml`.
+- `supabase/seed.sql` is local-only. A normal `supabase db push` does not include it.
 
 ## Validation status
 
-- Previously passed locally: `npm run lint`, `npm run typecheck`, and `node node_modules/vitest/vitest.mjs run` (1 test).
-- Route smoke check passed: `GET /` returns `307` to `/en`; `GET /en` returns `200` under `npm run dev`.
-- Current validation is blocked: the checked-in `node_modules` lacks working TypeScript/Vitest/Next executables, and the installed Node.js 24 runtime cannot load next-intl's native SWC plugin for production build/browser E2E. Use Node.js 22 and `pnpm install --frozen-lockfile` before rerunning the full suite and visual review. JSON parsing and `git diff --check` passed after the discovery implementation; global `tsc` reports missing local modules, so it is not a meaningful project typecheck.
-- The package manifest and checked-in `pnpm-lock.yaml` configure the target pnpm commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build`.
+- Source audit confirmed ordered migrations, private image buckets, callback route `/auth/callback`, OpenStreetMap CSP allowance, and generated robots/sitemap routes.
+- Current workstation has Node.js 24.18.0 and no Supabase CLI; Node 22 plus `pnpm install --frozen-lockfile` is required before meaningful lint, typecheck, test, E2E, build, migration, and Edge Function validation.
+- No Vercel, Supabase, DNS, Resend, or scheduler credentials were available; no external deployment or production migration has been attempted.
 
-## Known issues and deferred work
+## Remaining owner actions
 
-- Local Supabase CLI/database execution, approved listing photography, deployment, full image ordering/removal UI, and email dispatch deployment remain deferred.
-- The Dari and Pashto discovery copy added in this phase needs native-speaker review before release; database content is displayed only when a translation exists.
-- Fixture visual media is deliberately an accessible sample treatment after local editorial image generation did not return an asset in this environment. Replace it with licensed local photography before launch.
-- The custom not-found page has a missing `States.returnHome` translation key; this does not affect valid routes but should be corrected before release.
-- Local production build requires Node.js 22. The current workstation Node.js 24 runtime cannot load next-intl's native SWC plugin.
-- Notification dispatch requires deployed Supabase Edge Function secrets and a trusted scheduler; no email is sent by the web application itself.
+- Create/link the production Supabase and Vercel projects, configure values/secrets/redirect URLs, deploy migrations and the Edge Function, and configure DNS/HTTPS and a trusted scheduler.
+- Verify a Resend sender domain, backups/restores, the production auth flow, and real email delivery.
+- Replace sample visual media with licensed photography and have Dari/Pashto copy reviewed by native speakers.
 
-## Recommended next step
+## Next step
 
-Install the pinned pnpm dependency graph under Node.js 22, complete UI validation and visual review, then integrate the database-security milestone behind the static discovery interfaces.
+Use Node 22 to run the full quality suite, then follow `docs/PROJECT_GUIDE.md` through a Preview deployment before production release.
