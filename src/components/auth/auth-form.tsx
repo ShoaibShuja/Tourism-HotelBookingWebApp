@@ -20,11 +20,13 @@ export function AuthForm({
   mode,
   locale,
   labels,
+  phoneEnabled = false,
   nextPath = `/${locale}/account`,
 }: {
   mode: "sign-in" | "sign-up";
   locale: "en" | "fa" | "ps";
   labels: Labels;
+  phoneEnabled?: boolean;
   nextPath?: string;
 }) {
   const [message, setMessage] = useState<string>();
@@ -116,7 +118,7 @@ export function AuthForm({
       >
         {labels.reset}
       </button>
-      <form action={phoneSubmit} className="grid gap-3 border-t pt-5">
+      {phoneEnabled ? <form action={phoneSubmit} className="grid gap-3 border-t pt-5">
         <label className="grid gap-1.5">
           <span className="font-medium">{labels.phone}</span>
           <input
@@ -145,7 +147,7 @@ export function AuthForm({
         >
           {otpSent ? labels.verify : labels.phoneSubmit}
         </button>
-      </form>
+      </form> : null}
       {message ? (
         <p aria-live="polite" className="text-muted-foreground text-sm">
           {message}

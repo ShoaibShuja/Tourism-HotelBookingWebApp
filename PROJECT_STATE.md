@@ -1,9 +1,9 @@
 # Project State
 
 - Last updated: 2026-07-17
-- Current phase: Deployment preparation and owner operating documentation
-- Current branch: `release/deployment-preparation`
-- Latest relevant commit: pending focused deployment documentation commits
+- Current phase: Version 1.0 release remediation and validation
+- Current branch: `release/v1.0.0`
+- Latest relevant commit: pending release remediation commits
 
 ## Delivered capabilities
 
@@ -25,6 +25,7 @@
 - Source audit confirmed ordered migrations, private image buckets, callback route `/auth/callback`, OpenStreetMap CSP allowance, and generated robots/sitemap routes.
 - pnpm 11 CI uses `pnpm-workspace.yaml` to allow only the reviewed native dependency install scripts required by the locked dependency graph.
 - Current workstation has Node.js 24.18.0 and no Supabase CLI; Node 22 plus `pnpm install --frozen-lockfile` is required before meaningful lint, typecheck, test, E2E, build, migration, and Edge Function validation.
+- Phone OTP is hidden by default and requires explicit production configuration after provider acceptance testing.
 - No Vercel, Supabase, DNS, Resend, or scheduler credentials were available; no external deployment or production migration has been attempted.
 
 ## Remaining owner actions
@@ -35,4 +36,4 @@
 
 ## Next step
 
-Use Node 22 to run the full quality suite, then follow `docs/PROJECT_GUIDE.md` through a Preview deployment before production release.
+Restore Node 22 and the Supabase CLI, complete release remediation coverage, then follow `docs/PROJECT_GUIDE.md` through a Preview deployment before production release.

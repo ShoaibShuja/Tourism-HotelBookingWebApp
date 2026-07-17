@@ -30,6 +30,7 @@ export default async function SignUpPage({
             }}
             locale={locale}
             mode="sign-up"
+            phoneEnabled={process.env.NEXT_PUBLIC_PHONE_AUTH_ENABLED === "true"}
           />
         </div>
         <p className="text-muted-foreground mt-5 text-sm">

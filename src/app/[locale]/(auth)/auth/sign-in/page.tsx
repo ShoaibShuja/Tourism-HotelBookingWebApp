@@ -34,6 +34,7 @@ export default async function SignInPage({
             locale={locale}
             mode="sign-in"
             nextPath={nextPath}
+            phoneEnabled={process.env.NEXT_PUBLIC_PHONE_AUTH_ENABLED === "true"}
           />
         </div>
         <p className="text-muted-foreground mt-5 text-sm">
