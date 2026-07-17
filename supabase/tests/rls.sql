@@ -8,6 +8,8 @@ select has_index('public', 'bookings', 'bookings_confirmed_no_overlap');
 select has_index('public', 'hotel_translations', 'hotel_translations_locale_category_idx');
 select has_index('public', 'attraction_translations', 'attraction_translations_locale_category_idx');
 select has_function('public', 'confirm_booking', array['uuid']);
+select has_function('public', 'reject_booking', array['uuid', 'text']);
+select has_function('public', 'complete_booking', array['uuid']);
 select has_function('public', 'create_booking_request', array['uuid', 'date', 'date', 'smallint', 'text', 'text', 'text', 'uuid']);
 select has_function('public', 'get_hotel_unavailable_ranges', array['uuid', 'date', 'date']);
 select has_index('public', 'bookings', 'bookings_user_request_token_key');

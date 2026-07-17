@@ -59,6 +59,10 @@ Public catalog pages are intentionally dynamic while inventory changes are manag
 
 ## User and administrator manuals
 
+### Administrator manual
+
+Administrators sign in and open the locale-prefixed `/admin` route. The overview shows booking counts and popular hotels. Use Hotels and Attractions to create drafts, complete English, Dari, and Pashto content, add an image, preview, then activate. Deactivate instead of deleting a listing to preserve traveler history. Booking confirmation is rechecked in the database and may fail when dates conflict; rejected bookings may include a reason. Availability blocks cannot overlap confirmed stays. Contact inquiries are visible only to administrators.
+
 These workflows will be added with their related features. The intended traveler flow is: select language, search a destination, view a listing, request dates, then receive a booking-status email. The intended administrator flow is: sign in, manage listings/availability, and approve, reject, or complete eligible bookings.
 
 ## Branding, content, maps, database, and storage

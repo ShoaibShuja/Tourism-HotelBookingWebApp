@@ -1,9 +1,9 @@
 # Project State
 
 - Last updated: 2026-07-17
-- Current phase: Traveler trust and communication implementation, awaiting Node 22/local Supabase validation
-- Current branch: `feature/trust-communication`
-- Latest relevant commit: pending trust and communication commits
+- Current phase: Administrator dashboard implementation, awaiting Node 22/local Supabase validation
+- Current branch: `feature/admin-dashboard`
+- Latest relevant commit: administrator dashboard checkpoints
 
 ## Current capabilities
 
@@ -16,6 +16,7 @@
 - Server-rendered, database-backed hotel and attraction discovery with localized Postgres search, URL filters, stable pagination, signed storage images, detail maps, and localized SEO.
 - Responsive navigation, locale switching, filters, gallery interaction, request-to-book presentation, semantic visual tokens, and reusable UI state components.
 - Database-enforced favorites, completed-stay reviews, private contact inquiries, and a durable email notification outbox with a Resend Edge Function.
+- Protected administrator overview, listing, booking, availability, and inquiry routes with server-side role checks.
 
 ## Important decisions
 
@@ -44,7 +45,7 @@
 
 ## Known issues and deferred work
 
-- Local Supabase CLI/database execution, approved listing photography, CI, deployment, administrator management screens, booking/review/contact form actions, and email notifications remain deferred.
+- Local Supabase CLI/database execution, approved listing photography, CI, deployment, full image ordering/removal UI, and email dispatch deployment remain deferred.
 - The Dari and Pashto discovery copy added in this phase needs native-speaker review before release; database content is displayed only when a translation exists.
 - Fixture visual media is deliberately an accessible sample treatment after local editorial image generation did not return an asset in this environment. Replace it with licensed local photography before launch.
 - The custom not-found page has a missing `States.returnHome` translation key; this does not affect valid routes but should be corrected before release.
