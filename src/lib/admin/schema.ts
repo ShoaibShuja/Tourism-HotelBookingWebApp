@@ -10,6 +10,11 @@ const localizedLong = z.object({
   fa: z.string().trim().min(1),
   ps: z.string().trim().min(1),
 });
+const optionalCoordinate = (minimum: number, maximum: number) =>
+  z.preprocess(
+    (value) => (value === "" || value === null ? undefined : value),
+    z.coerce.number().min(minimum).max(maximum).optional(),
+  );
 
 export const listingSchema = z
   .object({
@@ -20,8 +25,8 @@ export const listingSchema = z
       .trim()
       .regex(/^[a-z0-9-]+$/),
     cityId: z.coerce.number().int().positive(),
-    latitude: z.coerce.number().min(-90).max(90).optional(),
-    longitude: z.coerce.number().min(-180).max(180).optional(),
+    latitude: optionalCoordinate(-90, 90),
+    longitude: optionalCoordinate(-180, 180),
     title: localized,
     summary: z.object({
       en: z.string().trim().min(1).max(400),
@@ -37,6 +42,13 @@ export const listingSchema = z
     maxGuests: z.coerce.number().int().positive().optional(),
   })
   .superRefine((data, ctx) => {
+    if ((data.latitude === undefined) !== (data.longitude === undefined)) {
+      ctx.addIssue({
+        code: "custom",
+        path: [data.latitude === undefined ? "latitude" : "longitude"],
+        message: "Latitude and longitude must be provided together.",
+      });
+    }
     if (
       data.kind === "hotel" &&
       (!data.starRating || !data.basePriceAfn || !data.maxGuests)
