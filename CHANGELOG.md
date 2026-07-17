@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Added a rerunnable Supabase SQL Editor demo seed with real Afghan geographic and heritage references plus clearly labeled demo operational records for the catalog, booking, inquiry, favorite, review, and notification workflows.
+
 ### Fixed
 
 - Restored the minimum administrator-helper execute permission required for anonymous and authenticated RLS policy evaluation while keeping the private schema inaccessible.

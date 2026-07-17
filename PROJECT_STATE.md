@@ -12,6 +12,7 @@
 - Request-to-book stays, account history, favorites, completed-stay reviews, contact inquiries, and notification outbox.
 - Protected administrator listing, image, availability, booking, and inquiry workflows.
 - Supabase RLS, private image buckets, upload constraints, booking invariants/rate limit, CI, and response security headers.
+- A SQL Editor-safe medium demo seed at `supabase/hosted-demo-seed.sql` covers catalog, amenities, availability, booking states, favorites, reviews, inquiries, and non-deliverable notification history without creating Auth users or Storage objects.
 
 ## Production configuration
 
