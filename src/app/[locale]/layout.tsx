@@ -6,10 +6,12 @@ import "@/app/globals.css";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { rtlLocales, routing } from "@/i18n/routing";
+import { siteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Afghan Tourism",
   description: "Discover hotels and places across Afghanistan.",
+  metadataBase: siteUrl,
 };
 
 export function generateStaticParams() {
