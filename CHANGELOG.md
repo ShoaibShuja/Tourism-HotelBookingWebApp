@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added protected administrator dashboard routes for overview, listings, bookings, availability, and inquiries.
+- Added database guards for booking transitions and availability-block conflicts plus administrator booking RPCs.
+
 All notable changes are documented here.
 
 ## Unreleased
