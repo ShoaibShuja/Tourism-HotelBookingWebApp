@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Restored Supabase query type inference in production builds by making the checked-in database contract compatible with the locked Supabase client.
+
 ## 1.0.0 - Pending release validation
 
 ### Changed

@@ -346,7 +346,18 @@ export type Database = {
         Insert: never;
         Update: never;
       };
-    };
+    // Supabase's typed client requires every table to expose a Relationships field.
+    // This handwritten pre-generation contract has no embedded relationship queries.
+    } &
+      Record<
+        string,
+        {
+          Row: Record<string, unknown>;
+          Insert: Record<string, unknown>;
+          Update: Record<string, unknown>;
+          Relationships: [];
+        }
+      >;
     Views: Record<string, never>;
     Functions: {
       confirm_booking: {
