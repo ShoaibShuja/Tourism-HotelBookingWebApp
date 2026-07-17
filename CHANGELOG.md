@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.0.0 - Pending release validation
+
+### Changed
+
+- Phone OTP is hidden unless the deployment explicitly enables it after SMS-provider acceptance testing.
+- Documented the phone-auth prerequisites and database policy test command required before release.
+
 ### Added
 
 - Production environment validation for the public site URL and Supabase connection values.

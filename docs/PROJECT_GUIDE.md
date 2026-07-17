@@ -38,6 +38,7 @@ Set public values in Vercel for **Production and Preview**. Put Edge Function se
 | `NEXT_PUBLIC_SITE_URL`                 | Public                               | Final HTTPS domain, for example `https://example.com` | Canonical URLs, sitemap, robots, and production validation. No trailing slash. |
 | `NEXT_PUBLIC_SUPABASE_URL`             | Public                               | Supabase Dashboard: Connect or Settings > API         | Browser/server connection to this project.                                     |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public                               | Supabase Dashboard: Connect or Settings > API         | Browser/server public API access.                                              |
+| `NEXT_PUBLIC_PHONE_AUTH_ENABLED`       | Public                               | Set `true` only after SMS acceptance                  | Keeps phone OTP hidden unless the configured provider is ready for production. |
 | `SUPABASE_URL`                         | Server-only, supplied by Supabase    | Deployed Edge Function runtime                        | Function connection URL; do not set it in Vercel.                              |
 | `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, Edge Function           | Supabase Dashboard: Settings > API                    | Lets the notification function process its outbox.                             |
 | `RESEND_API_KEY`                       | Server-only, Edge Function           | Resend: API Keys                                      | Sends booking emails.                                                          |
@@ -53,7 +54,7 @@ Production builds require the first three values. The app intentionally has no V
 1. Create a separate Supabase production project. Keep its project URL and publishable key.
 2. In **Authentication > URL Configuration**, set Site URL to the final HTTPS domain.
 3. Add exact production redirect URL `https://your-domain/auth/callback`. Also add `http://localhost:3000/**`; add the approved Vercel preview wildcard only when preview auth is needed.
-4. Keep email/password enabled. Do not enable phone OTP until a supported provider, CAPTCHA, rate limits, and Afghan delivery have been tested.
+4. Keep email/password enabled. Leave `NEXT_PUBLIC_PHONE_AUTH_ENABLED=false` until a supported SMS provider, CAPTCHA, rate limits, E.164 input checks, and Afghan delivery have been tested. Enable it in Preview first, then Production after successful sign-in and verification checks.
 5. Link the CLI only after confirming the project reference: `supabase link --project-ref <production-project-ref>`.
 
 ### Apply migrations safely
@@ -93,7 +94,13 @@ To deploy notifications: install/log in to the Supabase CLI, set the five Edge F
 
 Vercel injects Preview URLs, but the production site URL must remain the final custom HTTPS domain. Supabase callbacks use the current browser origin, so every production and permitted preview callback URL must be allowed in Supabase.
 
-## 8. Daily operation
+## 8. Release checklist
+
+Before approving `release/v1.0.0`, use Node 22 and run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm test:e2e`, and `pnpm build`. Review the three locales on mobile and desktop, including both RTL locales. Confirm the migration dry run, private storage policy behavior, auth callback URLs, Preview deployment, email delivery, backup/restore, and trusted notification scheduler.
+
+Create the first administrator only in the production SQL Editor for an existing Auth user, as described in section 5. Never grant the administrator role from browser code or expose a service-role key. Phone OTP is an accepted deferred capability until its provider acceptance checklist is complete; leave `NEXT_PUBLIC_PHONE_AUTH_ENABLED=false` until then.
+
+## 9. Daily operation
 
 ### Travelers
 
@@ -115,7 +122,7 @@ Open `/{locale}/admin`. Add a hotel or attraction as a draft, complete English/D
 | Map provider                       | `src/components/discovery/map-embed.tsx` and `next.config.ts`.                                      |
 | Email sender/alerts                | Supabase Edge Function secrets, `supabase/functions/dispatch-notifications/index.ts`, and Resend.   |
 
-## 9. Recovery and maintenance
+## 10. Recovery and maintenance
 
 | Situation                | Safe response                                                                                                                                                                                                                                       |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -127,9 +134,9 @@ Open `/{locale}/admin`. Add a hotel or attraction as a draft, complete English/D
 | Dependency updates       | Create a branch, update with pnpm, review lockfile and release notes, run all checks, deploy Preview, then merge. Apply security updates promptly.                                                                                                  |
 | Basic security           | Review administrators, Auth redirect URLs, Vercel/Supabase/Resend access, DNS, secrets, and failed email records quarterly. Rotate secrets after staff changes or suspected exposure.                                                               |
 
-## 10. Checks and common problems
+## 11. Checks and common problems
 
-Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build` under Node 22 after `pnpm install --frozen-lockfile`.
+Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm test:e2e`, and `pnpm build` under Node 22 after `pnpm install --frozen-lockfile`.
 
 | Problem                                         | Likely fix                                                                                                      |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -141,7 +148,7 @@ Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build
 | Email stays pending/failed                      | Check scheduler, function deployment, secrets, verified Resend sender, and outbox error code.                   |
 | Local build fails on Node 24                    | Use Node 22; the local Next Intl SWC plugin is not compatible with the recorded Node 24 environment.            |
 
-## 11. Phase history and glossary
+## 12. Phase history and glossary
 
 | Phase                  | Major result                                                                           |
 | ---------------------- | -------------------------------------------------------------------------------------- |
