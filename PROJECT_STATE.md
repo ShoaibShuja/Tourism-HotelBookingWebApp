@@ -1,9 +1,9 @@
 # Project State
 
 - Last updated: 2026-07-17
-- Current phase: Version 1.0 release remediation and validation
-- Current branch: `release/v1.0.0`
-- Latest relevant commit: pending release remediation commits
+- Current phase: Version 1.0 post-merge validation and deployment preparation
+- Current branch: `main`
+- Latest relevant commits: PR #12 merged `release/v1.0.0`; release gates remain incomplete
 
 ## Delivered capabilities
 
@@ -26,6 +26,7 @@
 - pnpm 11 CI uses `pnpm-workspace.yaml` to allow only the reviewed native dependency install scripts required by the locked dependency graph.
 - Current workstation has Node.js 24.18.0 and no Supabase CLI; Node 22 plus `pnpm install --frozen-lockfile` is required before meaningful lint, typecheck, test, E2E, build, migration, and Edge Function validation.
 - Phone OTP is hidden by default and requires explicit production configuration after provider acceptance testing.
+- Release PR #12 was merged to `main`; no tag was created because the required Node 22, Supabase, browser, and production validation evidence is still missing.
 - No Vercel, Supabase, DNS, Resend, or scheduler credentials were available; no external deployment or production migration has been attempted.
 
 ## Remaining owner actions
