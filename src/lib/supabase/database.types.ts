@@ -20,11 +20,13 @@ export type Database = {
         };
         Insert: { id?: string; display_name?: string; preferred_locale?: AppLocale };
         Update: { display_name?: string; preferred_locale?: AppLocale };
+        Relationships: [];
       };
       administrator_users: {
         Row: { user_id: string; granted_by: string | null; granted_at: string };
         Insert: never;
         Update: never;
+        Relationships: [];
       };
       provinces: {
         Row: {
@@ -38,6 +40,7 @@ export type Database = {
         };
         Insert: never;
         Update: never;
+        Relationships: [];
       };
       cities: {
         Row: {
@@ -52,6 +55,7 @@ export type Database = {
         };
         Insert: never;
         Update: never;
+        Relationships: [];
       };
       hotels: {
         Row: {
@@ -88,6 +92,7 @@ export type Database = {
           longitude?: number | null;
           is_active?: boolean;
         };
+        Relationships: [];
       };
       hotel_translations: {
         Row: {
@@ -115,6 +120,7 @@ export type Database = {
           category?: string;
           address?: string | null;
         };
+        Relationships: [];
       };
       amenities: {
         Row: {
@@ -128,11 +134,13 @@ export type Database = {
         };
         Insert: never;
         Update: never;
+        Relationships: [];
       };
       hotel_amenities: {
         Row: { hotel_id: string; amenity_id: string };
         Insert: { hotel_id: string; amenity_id: string };
         Update: never;
+        Relationships: [];
       };
       hotel_images: {
         Row: {
@@ -162,6 +170,7 @@ export type Database = {
           display_order?: number;
           is_cover?: boolean;
         };
+        Relationships: [];
       };
       attractions: {
         Row: {
@@ -189,6 +198,7 @@ export type Database = {
           longitude?: number | null;
           is_active?: boolean;
         };
+        Relationships: [];
       };
       attraction_translations: {
         Row: {
@@ -213,6 +223,7 @@ export type Database = {
           description?: string;
           category?: string;
         };
+        Relationships: [];
       };
       attraction_images: {
         Row: {
@@ -242,6 +253,7 @@ export type Database = {
           display_order?: number;
           is_cover?: boolean;
         };
+        Relationships: [];
       };
       availability_blocks: {
         Row: {
@@ -261,6 +273,7 @@ export type Database = {
           created_by?: string | null;
         };
         Update: { check_in?: string; check_out?: string; note?: string | null };
+        Relationships: [];
       };
       bookings: {
         Row: {
@@ -281,6 +294,7 @@ export type Database = {
         };
         Insert: never;
         Update: never;
+        Relationships: [];
       };
       favorites: {
         Row: {
@@ -292,6 +306,7 @@ export type Database = {
         };
         Insert: { user_id: string; hotel_id?: string; attraction_id?: string };
         Update: never;
+        Relationships: [];
       };
       reviews: {
         Row: {
@@ -308,6 +323,7 @@ export type Database = {
         };
         Insert: never;
         Update: never;
+        Relationships: [];
       };
       contact_inquiries: {
         Row: {
@@ -327,6 +343,7 @@ export type Database = {
           message: string;
         };
         Update: { status?: "new" | "in_progress" | "closed"; admin_note?: string | null };
+        Relationships: [];
       };
       notification_outbox: {
         Row: {
@@ -345,19 +362,9 @@ export type Database = {
         };
         Insert: never;
         Update: never;
+        Relationships: [];
       };
-    // Supabase's typed client requires every table to expose a Relationships field.
-    // This handwritten pre-generation contract has no embedded relationship queries.
-    } &
-      Record<
-        string,
-        {
-          Row: Record<string, unknown>;
-          Insert: Record<string, unknown>;
-          Update: Record<string, unknown>;
-          Relationships: [];
-        }
-      >;
+    };
     Views: Record<string, never>;
     Functions: {
       confirm_booking: {
