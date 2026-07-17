@@ -1,80 +1,155 @@
 # Project Guide
 
-## Overview
+## 1. What this application is
 
-This project will be a multilingual Afghan tourism and hotel booking web application. Travelers can discover hotels and attractions, request a booking, and pay at the property. An administrator manages all listings and requests.
+This is a three-language (`en`, `fa`, `ps`) website for finding Afghan hotels and attractions. Travelers can create an account, save favorites, request a stay, pay at the property, view booking history, review completed stays, and send an inquiry. One administrator manages the catalog, images, availability, bookings, and inquiries.
 
-## Included and excluded features
+It deliberately does **not** take payments, provide hotel-owner accounts, chat, currency conversion, dynamic prices, loyalty, a blog, or mobile apps.
 
-Included: hotel and attraction discovery, search/filtering, localized detail pages, request-to-book, availability, account profiles, favorites, completed-stay reviews, inquiries, email notifications, and one administrator dashboard.
+## 2. Folder guide
 
-Excluded: online payments, hotel-owner accounts, multi-tenancy, advanced roles, currency conversion, dynamic pricing, recommendations, chat, native apps, OTA sync, loyalty, blog/CMS, push notifications, and listing approval workflows.
+| Path | Purpose |
+| --- | --- |
+| `src/app` | Pages, routes, server actions, metadata, and global styles. |
+| `src/components` | Reusable public, booking, admin, and form interface pieces. |
+| `messages` | English, Dari, and Pashto interface text. |
+| `src/lib` | Supabase clients, schemas, repositories, formatting, and SEO. |
+| `supabase/migrations` | Ordered database and security changes. |
+| `supabase/functions` | The scheduled booking-notification sender. |
+| `supabase/seed.sql` | Fictional local-only sample data. |
+| `e2e` and `src/**/*.test.tsx` | Browser and unit/component checks. |
 
-## Technology summary
+## 3. Local setup
 
-Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Supabase, next-intl, and Vercel form the core. Use pnpm. The supported locales are English, Dari, and Pashto.
-
-## Folder guide
-
-- `src/app/`: locale-aware application routes and UI.
-- `src/components/`: shared UI and layout primitives.
-- `src/i18n/`: locale routing and request configuration.
-- `src/lib/`: environment, Supabase, and application utilities.
-- `messages/`: localized UI messages.
-- `public/`: public static assets.
-- `.agent/plans/`: accepted implementation plans.
-- `docs/`: owner/developer documentation.
-- `PROJECT_STATE.md`: current work state and next action.
-
-## Public discovery
-
-Public hotel and attraction routes use active Supabase listings only. Hotel filters are server-rendered and preserved in URL search parameters: localized full-text search, province, city, price range, minimum star rating, and stable price/id pagination. Attraction filters support localized full-text search, province, city, category, and stable slug/id pagination. The public catalog deliberately fails through the route error state when public Supabase configuration is absent; it never presents fixture content as live inventory.
-
-Details use localized database content, private-storage signed image URLs, public review summaries, amenities, a request-to-book sign-in entry point, and a no-key OpenStreetMap embed when verified coordinates exist. No rating, review, availability, or map data is fabricated. The Dari and Pashto discovery copy should receive a native-speaker review before release.
-
-## Local setup
-
-1. Install Node.js 22 (the repository currently pins `>=20 <24` because the next-intl SWC plugin does not load under the local Node.js 24 runtime).
+1. Install Node.js 22 and pnpm 11.
 2. Run `pnpm install --frozen-lockfile`.
-3. Copy the future `.env.example` to `.env.local` and enter the required values.
-4. Run `pnpm dev` and open the displayed local address.
+3. Copy `.env.example` to `.env.local`.
+4. Fill the three public values below, then run `pnpm dev`.
+5. Visit `http://localhost:3000`; it redirects to `/en`.
 
-## Environment configuration
+For a local database, install the Supabase CLI, run `supabase start`, then `supabase db reset`. The reset loads `supabase/seed.sql` locally. Never link a production project before running that command.
 
-Copy `.env.example` to `.env.local` before configuring Supabase or email. Never commit `.env.local` or real credentials. Public Supabase URL/publishable key may be exposed to the browser; service role and Resend keys are server-only.
+## 4. Environment values
 
-## Trust and communication operations
+Set public values in Vercel for **Production and Preview**. Put Edge Function secrets only in Supabase. Never commit `.env.local` or real values.
 
-Favorites are owner-scoped. Completed bookings may produce one review each; the database derives the authenticated user and verifies the completed booking before insert. Contact inquiries are private to administrators, use a hidden honeypot, and apply a five-minute sender-email throttle.
+| Variable | Visibility | Where it comes from | Use |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Public | Final HTTPS domain, for example `https://example.com` | Canonical URLs, sitemap, robots, and production validation. No trailing slash. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase Dashboard: Connect or Settings > API | Browser/server connection to this project. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public | Supabase Dashboard: Connect or Settings > API | Browser/server public API access. |
+| `SUPABASE_URL` | Server-only, supplied by Supabase | Deployed Edge Function runtime | Function connection URL; do not set it in Vercel. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only, Edge Function | Supabase Dashboard: Settings > API | Lets the notification function process its outbox. |
+| `RESEND_API_KEY` | Server-only, Edge Function | Resend: API Keys | Sends booking emails. |
+| `RESEND_FROM_EMAIL` | Server-only, Edge Function | A mailbox on a verified Resend domain | The visible sender, such as `Bookings <bookings@example.com>`. |
+| `ADMIN_NOTIFICATION_EMAIL` | Server-only, Edge Function | Owner-controlled inbox | Receives new-booking alerts. |
+| `NOTIFICATION_CRON_SECRET` | Server-only, Edge Function/scheduler | Generate a long random secret | Authorizes the scheduler call. |
+| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` | Server-only, optional | Generate once | Needed only for multiple self-hosted Next.js instances, not normal Vercel use. |
 
-Booking notifications use the `notification_outbox` table and `supabase/functions/dispatch-notifications`. Set `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_NOTIFICATION_EMAIL`, and `NOTIFICATION_CRON_SECRET` as Supabase Edge Function secrets, then deploy with `supabase functions deploy dispatch-notifications`. Configure Supabase Cron or an equivalent trusted scheduler to call the function with `Authorization: Bearer <NOTIFICATION_CRON_SECRET>`. The function retries provider failures up to five times and records only delivery status, attempt count, provider message id, and safe error code. It sends no email locally unless the function is deployed and its secrets are set; inspect the outbox in local Supabase during development.
+Production builds require the first three values. The app intentionally has no Vercel service-role or Resend value; the blank secret entries in `.env.example` document the separate Supabase Edge Function configuration.
 
-## Supabase development
+## 5. Supabase production setup
 
-Install the Supabase CLI, then run `supabase start`, `supabase db reset`, and `pnpm supabase:types`. The checked-in migrations under `supabase/migrations/` are ordered and the fictional `supabase/seed.sql` is repeatable local-only data. Run `pnpm supabase:db:test` for database/RLS assertions when the CLI and local containers are available. Never run `supabase db reset` against a linked remote project.
+1. Create a separate Supabase production project. Keep its project URL and publishable key.
+2. In **Authentication > URL Configuration**, set Site URL to the final HTTPS domain.
+3. Add exact production redirect URL `https://your-domain/auth/callback`. Also add `http://localhost:3000/**`; add the approved Vercel preview wildcard only when preview auth is needed.
+4. Keep email/password enabled. Do not enable phone OTP until a supported provider, CAPTCHA, rate limits, and Afghan delivery have been tested.
+5. Link the CLI only after confirming the project reference: `supabase link --project-ref <production-project-ref>`.
 
-The public catalog reads Supabase only when both public Supabase variables are configured; otherwise it deliberately uses the typed static fixtures for local UI onboarding. This fallback is not production inventory. Email/password is active through Supabase Auth. Phone OTP is implemented in the UI but requires a supported SMS provider, CAPTCHA, rate limits, and confirmed Afghan delivery before enabling it in Supabase.
+### Apply migrations safely
 
-Public catalog pages are intentionally dynamic while inventory changes are managed manually. Queries select only public-facing fields, use database search indexes, and paginate deterministically. Add cache invalidation only alongside reviewed administrator mutations; account and administration reads are never cached.
+1. Take or confirm a database backup first.
+2. Run `supabase db push --dry-run` and review the listed timestamped files in `supabase/migrations/`.
+3. Run `supabase db push` only after review.
+4. Run `pnpm supabase:types` against the intended database and commit generated type changes separately when schema changed.
 
-## User and administrator manuals
+Migrations are applied in filename order. Do not rename applied migration timestamps, edit an applied migration, use `supabase db reset` remotely, or add `--include-seed` to a production push. `supabase/seed.sql` is local sample data only and is not used by a normal `db push`.
 
-### Administrator manual
+### Create the single administrator safely
 
-Administrators sign in and open the locale-prefixed `/admin` route. The overview shows booking counts and popular hotels. Use Hotels and Attractions to create drafts, complete English, Dari, and Pashto content, add an image, preview, then activate. Deactivate instead of deleting a listing to preserve traveler history. Booking confirmation is rechecked in the database and may fail when dates conflict; rejected bookings may include a reason. Availability blocks cannot overlap confirmed stays. Contact inquiries are visible only to administrators.
+1. Create or invite the owner in **Authentication > Users**. Let them complete sign-up so the profile trigger creates `public.profiles`.
+2. In the production SQL Editor, as the project owner, insert that existing user into `public.administrator_users`; use the user ID shown in Authentication, not an email typed by a visitor.
+3. Verify one row and sign in as that person at `/en/admin`.
+4. Do not expose the service-role key, create administrator users from the browser, or grant the role through public API access.
 
-These workflows will be added with their related features. The intended traveler flow is: select language, search a destination, view a listing, request dates, then receive a booking-status email. The intended administrator flow is: sign in, manage listings/availability, and approve, reject, or complete eligible bookings.
+For the first administrator, `granted_by` may be `NULL`. Later grants should record the current administrator ID. The table has RLS and the application only checks membership server-side.
 
-## Branding, content, maps, database, and storage
+## 6. Storage, maps, and email
 
-Forest Green and Cream semantic tokens are defined in `src/app/globals.css`. Locale routes use `/en`, `/fa`, and `/ps`; Dari and Pashto render RTL. Generated Supabase types are written to `src/lib/supabase/database.types.ts` through `pnpm supabase:types` after the Supabase CLI and project are configured.
+| Area | Production expectation |
+| --- | --- |
+| Images | Migrations create private `hotel-images` and `attraction-images` buckets. Only administrators can upload; storage accepts JPEG, PNG, or WebP up to 8 MB and approved paths. Do not make buckets public. |
+| Maps | Maps use an OpenStreetMap embed and need no API key. Add valid latitude/longitude to each listing. If changing providers, update `src/components/discovery/map-embed.tsx`, CSP in `next.config.ts`, and this guide. |
+| Email | Verify the sender domain in Resend, configure its DNS records, and use a sender on that verified domain. Set Edge Function secrets in Supabase. |
 
-## Deployment and troubleshooting
+To deploy notifications: install/log in to the Supabase CLI, set the five Edge Function secrets in the dashboard or with a gitignored env file, then run `supabase functions deploy dispatch-notifications`. `supabase/config.toml` deliberately disables gateway JWT validation for this function because its handler requires `Authorization: Bearer <NOTIFICATION_CRON_SECRET>` instead. Configure one trusted scheduler to call the function on a regular interval with that exact header. Do not expose the URL or secret in client code.
 
-The target host is Vercel. Run `pnpm dev` and open the displayed local address; the root URL redirects to `/en`. Do not create a top-level `app/` directory when this project uses `src/app/`, because Next.js will select it as the route root and the locale routes will return 404. CI runs frozen install, formatting, lint, typecheck, unit tests, production build, and a production dependency audit on Node 22. Keep initial JavaScript below 200 KB per public route and avoid CLS above 0.1 in release review. Deployment, backups, recovery, common problems, glossary, and phase history will be expanded as infrastructure and features are added.
+## 7. Vercel deployment and domains
 
-## Change history
+1. Import the Git repository into Vercel. Framework: Next.js; install command: `pnpm install --frozen-lockfile`; build command: `pnpm build`.
+2. Set the three public variables for Preview and Production, then create a Preview deployment.
+3. In Vercel Domains, add the final domain and create the DNS record Vercel displays. Keep the Vercel-provided HTTPS certificate active; do not point users to plain HTTP.
+4. Set the Vercel production branch to `main`. Merge only reviewed changes, then check `/en`, `/en/hotels`, sign-in, password reset, `/robots.txt`, and `/sitemap.xml`.
 
-- 2026-07-16: Project product and engineering contract bootstrapped.
-- 2026-07-16: Locale-aware App Router, developer tooling, environment, and testing foundation added.
-- 2026-07-16: Static three-locale public discovery MVP and semantic visual system added.
+Vercel injects Preview URLs, but the production site URL must remain the final custom HTTPS domain. Supabase callbacks use the current browser origin, so every production and permitted preview callback URL must be allowed in Supabase.
+
+## 8. Daily operation
+
+### Travelers
+
+Choose a language, search hotels or attractions, open a detail page, choose valid dates, sign in, and request a stay. A request is not a payment or confirmation. Travelers can see status under Account, save favorites, review completed stays, and use Contact for questions.
+
+### Administrator
+
+Open `/{locale}/admin`. Add a hotel or attraction as a draft, complete English/Dari/Pashto text, select city, and enter coordinates. Hotels also need price, guest limit, rating, and amenities. Upload approved images, preview the listing, then activate it. Use Availability to block dates; use Bookings to confirm, reject with a reason, or complete a confirmed stay. Review Inquiries and the notification outbox in Supabase when emails need attention.
+
+### Brand and content changes
+
+| Change | File or place |
+| --- | --- |
+| Brand name/navigation/footer words | `messages/*.json` under `Navigation` and `Footer`. |
+| Logo | `src/components/layout/site-navigation.tsx`; add a licensed asset under `public/` if needed. |
+| Forest Green and Cream | Semantic tokens at the top of `src/app/globals.css`; change tokens, not scattered component colors. |
+| Interface text/translations | Matching keys in all `messages/*.json` files; retain `fa`/`ps` RTL support. |
+| Contact form behavior | `src/app/[locale]/(public)/contact/page.tsx` and `src/components/trust/contact-form.tsx`. |
+| Map provider | `src/components/discovery/map-embed.tsx` and `next.config.ts`. |
+| Email sender/alerts | Supabase Edge Function secrets, `supabase/functions/dispatch-notifications/index.ts`, and Resend. |
+
+## 9. Recovery and maintenance
+
+| Situation | Safe response |
+| --- | --- |
+| Failed Vercel deployment | Use Vercel Deployments to promote the last known-good deployment. Then fix and redeploy from Git; do not edit production files in the browser. |
+| Failed migration | Stop the rollout, restore from the pre-change backup if data changed, and create a new corrective migration. Do not edit or rerun a partially applied file blindly. Use `supabase migration repair` only after understanding the migration history. |
+| Failed emails | Inspect `notification_outbox` for `failed` status and `last_error_code`; confirm function secrets, verified sender domain, scheduler header, and Resend logs. The function retries up to five times. |
+| Database backup | Enable and verify the plan’s point-in-time/daily backup capability before launch. Periodically test restore into a separate project. |
+| Storage backup | Private bucket files are not covered by a SQL-only export. Schedule a secure object copy/export and test restoring a sample image plus its database reference. |
+| Dependency updates | Create a branch, update with pnpm, review lockfile and release notes, run all checks, deploy Preview, then merge. Apply security updates promptly. |
+| Basic security | Review administrators, Auth redirect URLs, Vercel/Supabase/Resend access, DNS, secrets, and failed email records quarterly. Rotate secrets after staff changes or suspected exposure. |
+
+## 10. Checks and common problems
+
+Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build` under Node 22 after `pnpm install --frozen-lockfile`.
+
+| Problem | Likely fix |
+| --- | --- |
+| Build says a public production value is missing | Add the three required `NEXT_PUBLIC_*` values in the relevant Vercel environment and redeploy. |
+| Auth email returns to the wrong page | Correct Site URL and allowed `/auth/callback` URLs in Supabase. |
+| `/en/admin` redirects to Account | The signed-in user is not in `administrator_users`; grant safely through the SQL Editor. |
+| Image upload fails | Check administrator membership, private bucket policies, 8 MB maximum, image format, and required path pattern. |
+| Map is empty | Add valid latitude and longitude; OpenStreetMap needs no key. |
+| Email stays pending/failed | Check scheduler, function deployment, secrets, verified Resend sender, and outbox error code. |
+| Local build fails on Node 24 | Use Node 22; the local Next Intl SWC plugin is not compatible with the recorded Node 24 environment. |
+
+## 11. Phase history and glossary
+
+| Phase | Major result |
+| --- | --- |
+| Foundation | Locale-aware Next.js, Supabase schema/RLS, storage, and local seed scaffolding. |
+| Discovery | Database-backed localized catalog, search, filters, maps, gallery, and SEO. |
+| Booking and admin | Request-to-book, booking states, secure management, availability, and dashboard. |
+| Trust | Favorites, reviews, inquiries, notification outbox, and Resend function. |
+| Hardening | CI, headers, robots/sitemap, upload limits, booking throttle, and recovery safeguards. |
+| Deployment preparation | Production validation and beginner operating runbooks. |
+
+**Callback**: the URL that finishes email confirmation or password recovery. **Migration**: a versioned database change. **RLS**: database rules that decide which rows a person may access. **Edge Function**: server code hosted by Supabase. **Outbox**: durable email work waiting to be sent. **Preview deployment**: a private Vercel build for checking a branch before production.

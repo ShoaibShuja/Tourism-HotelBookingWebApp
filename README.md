@@ -1,20 +1,17 @@
 # Afghan Tourism and Hotel Booking System
 
-A multilingual, request-to-book tourism platform for Afghanistan. Travelers can discover hotels and attractions, request hotel stays, and pay at the property. Administrators will manage listings, availability, bookings, and inquiries.
+Multilingual, request-to-book discovery for Afghan hotels and attractions. Travelers pay at the property; there are no online payments, hotel-owner accounts, chat, or marketplace features.
 
-## Development
+## Developer quick start
 
-```bash
-pnpm install
-cp .env.example .env.local
-pnpm dev
-```
+1. Install Node.js 22 and pnpm 11.
+2. Run `pnpm install --frozen-lockfile`.
+3. Copy `.env.example` to `.env.local` and enter the three public values.
+4. Run `pnpm dev`, then open `http://localhost:3000`.
 
-Open `http://localhost:3000`; locale routes are available at `/en`, `/fa`, and `/ps`.
+Useful commands:
 
-## Checks
-
-```bash
+```text
 pnpm lint
 pnpm typecheck
 pnpm test
@@ -22,4 +19,13 @@ pnpm test:e2e
 pnpm build
 ```
 
-See `docs/PROJECT_GUIDE.md` for environment and project conventions, and `AGENTS.md` for the persistent engineering contract.
+For a local database, install the Supabase CLI, run `supabase start`, then `supabase db reset`. This is local-only: never run `db reset` against production.
+
+## Before a production deployment
+
+- Set `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel Production and Preview. Production builds fail when any is missing.
+- Link the intended Supabase project, use `supabase db push --dry-run`, then apply reviewed migrations with `supabase db push`.
+- Deploy `dispatch-notifications` and set its secrets in Supabase, not Vercel.
+- Set Supabase Auth Site URL and redirect URLs for `/auth/callback`.
+
+The owner runbook, environment table, recovery procedures, and customization paths are in [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md).

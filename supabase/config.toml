@@ -7,3 +7,8 @@ schemas = ["public"]
 
 [db]
 major_version = 17
+
+# This scheduler endpoint authenticates with NOTIFICATION_CRON_SECRET in its handler,
+# not a Supabase user JWT. Keep the function private to the trusted scheduler.
+[functions.dispatch-notifications]
+verify_jwt = false
