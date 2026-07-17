@@ -1,9 +1,9 @@
 # Project State
 
 - Last updated: 2026-07-17
-- Current phase: Administrator dashboard implementation, awaiting Node 22/local Supabase validation
-- Current branch: `feature/admin-dashboard`
-- Latest relevant commit: administrator dashboard checkpoints
+- Current phase: Production hardening, awaiting Node 22/local Supabase validation
+- Current branch: `hardening/production-quality`
+- Latest relevant commit: production quality safeguards in progress
 
 ## Current capabilities
 
@@ -41,11 +41,11 @@
 - Previously passed locally: `npm run lint`, `npm run typecheck`, and `node node_modules/vitest/vitest.mjs run` (1 test).
 - Route smoke check passed: `GET /` returns `307` to `/en`; `GET /en` returns `200` under `npm run dev`.
 - Current validation is blocked: the checked-in `node_modules` lacks working TypeScript/Vitest/Next executables, and the installed Node.js 24 runtime cannot load next-intl's native SWC plugin for production build/browser E2E. Use Node.js 22 and `pnpm install --frozen-lockfile` before rerunning the full suite and visual review. JSON parsing and `git diff --check` passed after the discovery implementation; global `tsc` reports missing local modules, so it is not a meaningful project typecheck.
-- The package manifest configures the target pnpm commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build`.
+- The package manifest and checked-in `pnpm-lock.yaml` configure the target pnpm commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build`.
 
 ## Known issues and deferred work
 
-- Local Supabase CLI/database execution, approved listing photography, CI, deployment, full image ordering/removal UI, and email dispatch deployment remain deferred.
+- Local Supabase CLI/database execution, approved listing photography, deployment, full image ordering/removal UI, and email dispatch deployment remain deferred.
 - The Dari and Pashto discovery copy added in this phase needs native-speaker review before release; database content is displayed only when a translation exists.
 - Fixture visual media is deliberately an accessible sample treatment after local editorial image generation did not return an asset in this environment. Replace it with licensed local photography before launch.
 - The custom not-found page has a missing `States.returnHome` translation key; this does not affect valid routes but should be corrected before release.

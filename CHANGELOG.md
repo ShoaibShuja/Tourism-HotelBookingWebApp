@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added locked pnpm dependency management and Node 22 GitHub quality checks.
+- Added response security headers, localized indexing controls, sitemap, and robots policy.
+- Hardened notification recovery, administrator image validation, booking abuse limits, and storage upload policy constraints.
+
+## Unreleased
+
 - Added protected administrator dashboard routes for overview, listings, bookings, availability, and inquiries.
 - Added database guards for booking transitions and availability-block conflicts plus administrator booking RPCs.
 
