@@ -2,8 +2,8 @@
 
 - Last updated: 2026-07-17
 - Current phase: Version 1.0 post-merge validation and deployment preparation
-- Current branch: `main`
-- Latest relevant changes: `aaade2e` RLS administrator-helper permission fix; `fc2b284` release build typecheck fix; `1c36495` TypeScript config fix; `1acccc9` Vercel URL fallback; PR #12 merged `release/v1.0.0`
+- Current branch: `codex/feature/interactive-maps`
+- Latest relevant changes: interactive MapLibre/OpenFreeMap implementation; `76f35b8` hosted demo seed; `aaade2e` RLS administrator-helper permission fix; PR #12 merged `release/v1.0.0`
 
 ## Delivered capabilities
 
@@ -13,6 +13,7 @@
 - Protected administrator listing, image, availability, booking, and inquiry workflows.
 - Supabase RLS, private image buckets, upload constraints, booking invariants/rate limit, CI, and response security headers.
 - A SQL Editor-safe medium demo seed at `supabase/hosted-demo-seed.sql` covers catalog, amenities, availability, booking states, favorites, reviews, inquiries, and non-deliverable notification history without creating Auth users or Storage objects.
+- On-demand MapLibre detail maps use the free OpenFreeMap Positron style with localized controls, visible attribution, outage fallbacks, and an administrator coordinate picker. The style URL is configurable and no geocoding, routing, account, or API key is used.
 
 ## Production configuration
 
@@ -30,9 +31,11 @@
 - A focused TypeScript 5.9.3 check against Supabase 2.110.6 passed for the favorites query after explicit per-table relationships were added; configuration JSON, TypeScript configuration loading, SEO transpilation, and `git diff --check` also passed.
 - Supabase 2.110.6 queries that switch between hotels and attractions now keep literal table/foreign-key pairs in narrowed branches across administrator and catalog reads and writes.
 - Full TypeScript, focused ESLint, all 16 unit/component tests, and a clean Next.js webpack production build passed with placeholder public values; compilation, TypeScript, all 57 generated pages, and trace collection completed.
+- Interactive-map validation passed full TypeScript, ESLint with one pre-existing warning, all 27 Vitest tests, focused formatting, `git diff --check`, and a webpack production build of all 57 pages. MapLibre remains in an activation-only JavaScript chunk. Playwright could not launch because the Chromium download timed out; the seeded map scenario also requires `E2E_HOTEL_SLUG`.
 - pnpm 11 CI uses `pnpm-workspace.yaml` to allow only the reviewed native dependency install scripts required by the locked dependency graph.
 - Current workstation has Node.js 24, pnpm 11, and no Supabase CLI. Dependencies required manual cache recovery because pnpm's Next.js download timed out; the default Turbopack build could not resolve that manually linked package, so Node 22 plus a normal frozen install and Vercel's Turbopack deployment are still required for final release evidence.
 - Phone OTP is hidden by default and requires explicit production configuration after provider acceptance testing.
+- OpenFreeMap is a free external best-effort dependency without an SLA. Map outages do not block listing content or administrator coordinate entry; Dari/Pashto map labels use a locally served RTL shaping asset prepared before development and production builds.
 - Release PR #12 was merged to `main`; no tag was created because the required Node 22, Supabase, browser, and production validation evidence is still missing.
 - Vercel reached successful compilation for commit `e4fdc7d` but failed its TypeScript phase on a dynamic administrator image table/foreign-key pair. The local fix and later deployment corrections have not yet been observed in a successful Vercel build. No production migration, DNS, Resend, or scheduler setup was performed in this thread.
 

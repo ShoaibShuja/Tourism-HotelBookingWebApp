@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 :root {
   --background: #fcfbf6;
@@ -74,6 +75,42 @@ textarea {
 :focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 3px;
+}
+
+.map-placeholder::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  opacity: 0.32;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  mask-image: radial-gradient(circle at center, black, transparent 75%);
+}
+
+.listing-map-marker {
+  width: 1.35rem;
+  height: 1.35rem;
+  cursor: grab;
+  background: var(--primary);
+  border: 3px solid var(--primary-foreground);
+  border-radius: 999px 999px 999px 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 28%, transparent);
+  transform: rotate(-45deg);
+}
+
+.listing-map-marker:active {
+  cursor: grabbing;
+}
+
+.maplibregl-ctrl-group {
+  box-shadow: none;
+  border: 1px solid var(--border);
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 0.7rem;
 }
 
 .shell {

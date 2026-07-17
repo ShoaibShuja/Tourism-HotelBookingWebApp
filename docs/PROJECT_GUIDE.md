@@ -39,6 +39,7 @@ Set public values in Vercel for **Production and Preview**. Put Edge Function se
 | `NEXT_PUBLIC_SUPABASE_URL`             | Public                               | Supabase Dashboard: Connect or Settings > API | Browser/server connection to this project.                                     |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public                               | Supabase Dashboard: Connect or Settings > API | Browser/server public API access.                                              |
 | `NEXT_PUBLIC_PHONE_AUTH_ENABLED`       | Public                               | Set `true` only after SMS acceptance          | Keeps phone OTP hidden unless the configured provider is ready for production. |
+| `NEXT_PUBLIC_MAP_STYLE_URL`            | Public, optional                     | OpenFreeMap or compatible style URL           | Overrides the free OpenFreeMap Positron style used by interactive maps.        |
 | `SUPABASE_URL`                         | Server-only, supplied by Supabase    | Deployed Edge Function runtime                | Function connection URL; do not set it in Vercel.                              |
 | `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, Edge Function           | Supabase Dashboard: Settings > API            | Lets the notification function process its outbox.                             |
 | `RESEND_API_KEY`                       | Server-only, Edge Function           | Resend: API Keys                              | Sends booking emails.                                                          |
@@ -81,18 +82,20 @@ For the first administrator, `granted_by` may be `NULL`. Later grants should rec
 
 ## 6. Storage, maps, and email
 
-| Area   | Production expectation                                                                                                                                                                                              |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Images | Migrations create private `hotel-images` and `attraction-images` buckets. Only administrators can upload; storage accepts JPEG, PNG, or WebP up to 8 MB and approved paths. Do not make buckets public.             |
-| Maps   | Maps use an OpenStreetMap embed and need no API key. Add valid latitude/longitude to each listing. If changing providers, update `src/components/discovery/map-embed.tsx`, CSP in `next.config.ts`, and this guide. |
-| Email  | Verify the sender domain in Resend, configure its DNS records, and use a sender on that verified domain. Set Edge Function secrets in Supabase.                                                                     |
+| Area   | Production expectation                                                                                                                                                                                                               |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Images | Migrations create private `hotel-images` and `attraction-images` buckets. Only administrators can upload; storage accepts JPEG, PNG, or WebP up to 8 MB and approved paths. Do not make buckets public.                              |
+| Maps   | MapLibre loads OpenFreeMap Positron only after a visitor activates a map. No account or API key is required. Attribution must remain visible. Add verified latitude/longitude through the administrator coordinate picker or fields. |
+| Email  | Verify the sender domain in Resend, configure its DNS records, and use a sender on that verified domain. Set Edge Function secrets in Supabase.                                                                                      |
 
 To deploy notifications: install/log in to the Supabase CLI, set the five Edge Function secrets in the dashboard or with a gitignored env file, then run `supabase functions deploy dispatch-notifications`. `supabase/config.toml` deliberately disables gateway JWT validation for this function because its handler requires `Authorization: Bearer <NOTIFICATION_CRON_SECRET>` instead. Configure one trusted scheduler to call the function on a regular interval with that exact header. Do not expose the URL or secret in client code.
+
+OpenFreeMap is a free external service without an SLA. A map outage must not block listing details or administrator saves: users keep an OpenStreetMap link and administrators keep the numeric coordinate fields. To replace the provider, set `NEXT_PUBLIC_MAP_STYLE_URL` to a compatible MapLibre style URL and add its exact origin to the CSP generation in `next.config.ts`. Maps send only public listing coordinates and normal browser request metadata; they never receive profile, booking, or inquiry data. `pnpm dev` and `pnpm build` prepare the locally served RTL shaping asset used for Dari and Pashto labels.
 
 ## 7. Vercel deployment and domains
 
 1. Import the Git repository into Vercel. Framework: Next.js; install command: `pnpm install --frozen-lockfile`; build command: `pnpm build`.
-2. Set the two public Supabase variables for Preview and Production, enable Vercel's system environment variables, then create a Preview deployment. A custom domain is not required.
+2. Set the two public Supabase variables for Preview and Production. Optionally set `NEXT_PUBLIC_MAP_STYLE_URL`; otherwise OpenFreeMap Positron is used. Enable Vercel's system environment variables, then create a Preview deployment. A custom domain is not required.
 3. In Vercel Domains, add the final domain and create the DNS record Vercel displays. Keep the Vercel-provided HTTPS certificate active; do not point users to plain HTTP.
 4. Set the Vercel production branch to `main`. Merge only reviewed changes, then check `/en`, `/en/hotels`, sign-in, password reset, `/robots.txt`, and `/sitemap.xml`.
 
@@ -102,7 +105,7 @@ Before diagnosing a repeated build error, confirm the deployment log's commit ma
 
 ## 8. Release checklist
 
-Before approving `release/v1.0.0`, use Node 22 and run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm test:e2e`, and `pnpm build`. Review the three locales on mobile and desktop, including both RTL locales. Confirm the migration dry run, private storage policy behavior, auth callback URLs, Preview deployment, email delivery, backup/restore, and trusted notification scheduler.
+Before approving `release/v1.0.0`, use Node 22 and run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm test:e2e`, and `pnpm build`. Review the three locales on mobile and desktop, including both RTL locales. Activate a hotel and attraction map, verify attribution and fallback behavior, and test the administrator coordinate picker. Confirm the migration dry run, private storage policy behavior, auth callback URLs, Preview deployment, email delivery, backup/restore, and trusted notification scheduler.
 
 Create the first administrator only in the production SQL Editor for an existing Auth user, as described in section 5. Never grant the administrator role from browser code or expose a service-role key. Phone OTP is an accepted deferred capability until its provider acceptance checklist is complete; leave `NEXT_PUBLIC_PHONE_AUTH_ENABLED=false` until then.
 

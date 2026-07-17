@@ -69,7 +69,22 @@ export default async function AttractionDetailPage({ params }: PageProps) {
             ) : null}
             <div className="mt-3">
               <MapEmbed
+                labels={{
+                  load: t("mapLoad"),
+                  loading: t("mapLoading"),
+                  failed: t("mapFailed"),
+                  retry: common("retry"),
+                  reset: t("mapReset"),
+                  external: t("mapExternal"),
+                  zoomIn: t("mapZoomIn"),
+                  zoomOut: t("mapZoomOut"),
+                  fullscreen: t("mapFullscreen"),
+                  exitFullscreen: t("mapExitFullscreen"),
+                  marker: t("mapMarker"),
+                  cooperativeGesture: t("mapCooperativeGesture"),
+                }}
                 latitude={attraction.location.latitude}
+                locale={locale}
                 longitude={attraction.location.longitude}
                 title={`${attraction.title} ${common("map")}`}
                 unavailableLabel={discovery("mapUnavailable")}
