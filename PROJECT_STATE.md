@@ -15,7 +15,7 @@
 
 ## Production configuration
 
-- Vercel requires `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production and Preview; a production build now rejects missing values.
+- Vercel requires `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production and Preview. Canonical URLs use `NEXT_PUBLIC_SITE_URL` when configured, otherwise the Vercel-generated production URL.
 - Supabase holds database migrations, Auth callback allow-list, private storage buckets, and all notification function secrets.
 - `dispatch-notifications` uses a trusted scheduler bearer secret because its gateway JWT check is disabled by `supabase/config.toml`.
 - `supabase/seed.sql` is local-only. A normal `supabase db push` does not include it.
@@ -24,6 +24,7 @@
 
 - Source audit confirmed ordered migrations, private image buckets, callback route `/auth/callback`, OpenStreetMap CSP allowance, and generated robots/sitemap routes.
 - Restored the Supabase database contract's required `Relationships` shape so the locked client no longer infers queried table rows as `never` during the Vercel build typecheck.
+- The Next.js TypeScript project excludes the separately validated Deno Edge Function.
 - pnpm 11 CI uses `pnpm-workspace.yaml` to allow only the reviewed native dependency install scripts required by the locked dependency graph.
 - Current workstation has Node.js 24.18.0 and no Supabase CLI; Node 22 plus `pnpm install --frozen-lockfile` is required before meaningful lint, typecheck, test, E2E, build, migration, and Edge Function validation.
 - Phone OTP is hidden by default and requires explicit production configuration after provider acceptance testing.

@@ -5,6 +5,7 @@
 ### Fixed
 
 - Restored Supabase query type inference in production builds by making the checked-in database contract compatible with the locked Supabase client.
+- Excluded the Deno Edge Function from the Next.js TypeScript project and allowed Vercel's generated production URL until a custom domain is configured.
 
 ## 1.0.0 - Pending release validation
 

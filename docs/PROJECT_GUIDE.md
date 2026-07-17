@@ -35,7 +35,7 @@ Set public values in Vercel for **Production and Preview**. Put Edge Function se
 
 | Variable                               | Visibility                           | Where it comes from                                   | Use                                                                            |
 | -------------------------------------- | ------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_SITE_URL`                 | Public                               | Final HTTPS domain, for example `https://example.com` | Canonical URLs, sitemap, robots, and production validation. No trailing slash. |
+| `NEXT_PUBLIC_SITE_URL`                 | Public, optional on Vercel           | Final custom HTTPS domain                             | Overrides the Vercel-generated URL for canonical URLs, sitemap, and robots.    |
 | `NEXT_PUBLIC_SUPABASE_URL`             | Public                               | Supabase Dashboard: Connect or Settings > API         | Browser/server connection to this project.                                     |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public                               | Supabase Dashboard: Connect or Settings > API         | Browser/server public API access.                                              |
 | `NEXT_PUBLIC_PHONE_AUTH_ENABLED`       | Public                               | Set `true` only after SMS acceptance                  | Keeps phone OTP hidden unless the configured provider is ready for production. |
@@ -47,13 +47,13 @@ Set public values in Vercel for **Production and Preview**. Put Edge Function se
 | `NOTIFICATION_CRON_SECRET`             | Server-only, Edge Function/scheduler | Generate a long random secret                         | Authorizes the scheduler call.                                                 |
 | `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`   | Server-only, optional                | Generate once                                         | Needed only for multiple self-hosted Next.js instances, not normal Vercel use. |
 
-Production builds require the first three values. The app intentionally has no Vercel service-role or Resend value; the blank secret entries in `.env.example` document the separate Supabase Edge Function configuration.
+Production builds require the two public Supabase values. Until a custom domain exists, canonical URLs use Vercel's generated production URL. Set `NEXT_PUBLIC_SITE_URL` only after adding the custom HTTPS domain. The app intentionally has no Vercel service-role or Resend value; the blank secret entries in `.env.example` document the separate Supabase Edge Function configuration.
 
 ## 5. Supabase production setup
 
 1. Create a separate Supabase production project. Keep its project URL and publishable key.
-2. In **Authentication > URL Configuration**, set Site URL to the final HTTPS domain.
-3. Add exact production redirect URL `https://your-domain/auth/callback`. Also add `http://localhost:3000/**`; add the approved Vercel preview wildcard only when preview auth is needed.
+2. In **Authentication > URL Configuration**, initially set Site URL to the stable Vercel production URL, then replace it with the final custom HTTPS domain later.
+3. Add the exact production callback URL ending in `/auth/callback`. Also add `http://localhost:3000/**`; add the approved Vercel preview wildcard only when preview auth is needed.
 4. Keep email/password enabled. Leave `NEXT_PUBLIC_PHONE_AUTH_ENABLED=false` until a supported SMS provider, CAPTCHA, rate limits, E.164 input checks, and Afghan delivery have been tested. Enable it in Preview first, then Production after successful sign-in and verification checks.
 5. Link the CLI only after confirming the project reference: `supabase link --project-ref <production-project-ref>`.
 
@@ -88,11 +88,11 @@ To deploy notifications: install/log in to the Supabase CLI, set the five Edge F
 ## 7. Vercel deployment and domains
 
 1. Import the Git repository into Vercel. Framework: Next.js; install command: `pnpm install --frozen-lockfile`; build command: `pnpm build`.
-2. Set the three public variables for Preview and Production, then create a Preview deployment.
+2. Set the two public Supabase variables for Preview and Production, enable Vercel's system environment variables, then create a Preview deployment. A custom domain is not required.
 3. In Vercel Domains, add the final domain and create the DNS record Vercel displays. Keep the Vercel-provided HTTPS certificate active; do not point users to plain HTTP.
 4. Set the Vercel production branch to `main`. Merge only reviewed changes, then check `/en`, `/en/hotels`, sign-in, password reset, `/robots.txt`, and `/sitemap.xml`.
 
-Vercel injects Preview URLs, but the production site URL must remain the final custom HTTPS domain. Supabase callbacks use the current browser origin, so every production and permitted preview callback URL must be allowed in Supabase.
+Vercel supplies `VERCEL_PROJECT_PRODUCTION_URL`, using a `vercel.app` domain when no custom domain exists. After adding a custom domain, set `NEXT_PUBLIC_SITE_URL` to that final HTTPS origin. Supabase callbacks use the current browser origin, so every production and permitted preview callback URL must be allowed in Supabase.
 
 ## 8. Release checklist
 
@@ -140,7 +140,7 @@ Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm t
 
 | Problem                                         | Likely fix                                                                                                      |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Build says a public production value is missing | Add the three required `NEXT_PUBLIC_*` values in the relevant Vercel environment and redeploy.                  |
+| Build says a public production value is missing | Add both required public Supabase values in the relevant Vercel environment and redeploy.                      |
 | Auth email returns to the wrong page            | Correct Site URL and allowed `/auth/callback` URLs in Supabase.                                                 |
 | `/en/admin` redirects to Account                | The signed-in user is not in `administrator_users`; grant safely through the SQL Editor.                        |
 | Image upload fails                              | Check administrator membership, private bucket policies, 8 MB maximum, image format, and required path pattern. |
