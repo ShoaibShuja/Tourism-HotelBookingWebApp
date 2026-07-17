@@ -6,6 +6,8 @@ describe("VisualMedia", () => {
   it("exposes its localized alternative text to assistive technology", () => {
     render(<VisualMedia alt="Herat Garden House courtyard" tone="green" />);
 
-    expect(screen.getByRole("img", { name: "Herat Garden House courtyard" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Herat Garden House courtyard" }),
+    ).toBeInTheDocument();
   });
 });

@@ -7,8 +7,12 @@ describe("booking date handling", () => {
   });
 
   it("uses half-open ranges for availability conflicts", () => {
-    expect(dateRangesOverlap("2026-08-10", "2026-08-13", "2026-08-12", "2026-08-15")).toBe(true);
-    expect(dateRangesOverlap("2026-08-10", "2026-08-13", "2026-08-13", "2026-08-15")).toBe(false);
+    expect(
+      dateRangesOverlap("2026-08-10", "2026-08-13", "2026-08-12", "2026-08-15"),
+    ).toBe(true);
+    expect(
+      dateRangesOverlap("2026-08-10", "2026-08-13", "2026-08-13", "2026-08-15"),
+    ).toBe(false);
   });
 
   it("creates a full calendar window without timestamp conversions", () => {

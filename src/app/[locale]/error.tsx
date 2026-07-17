@@ -1,3 +1,25 @@
 "use client";
 import { useTranslations } from "next-intl";
-export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) { const t = useTranslations("States"); return <section className="shell section-space"><div className="max-w-lg rounded-lg border bg-surface p-6"><h1 className="text-2xl font-semibold">{t("errorTitle")}</h1><p className="mt-3 text-muted-foreground">{t("errorDescription")}</p><button className="mt-5 min-h-11 rounded-md bg-primary px-4 font-semibold text-primary-foreground" onClick={reset} type="button">{t("retry")}</button></div></section>; }
+export default function Error({
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  const t = useTranslations("States");
+  return (
+    <section className="shell section-space">
+      <div className="bg-surface max-w-lg rounded-lg border p-6">
+        <h1 className="text-2xl font-semibold">{t("errorTitle")}</h1>
+        <p className="text-muted-foreground mt-3">{t("errorDescription")}</p>
+        <button
+          className="bg-primary text-primary-foreground mt-5 min-h-11 rounded-md px-4 font-semibold"
+          onClick={reset}
+          type="button"
+        >
+          {t("retry")}
+        </button>
+      </div>
+    </section>
+  );
+}

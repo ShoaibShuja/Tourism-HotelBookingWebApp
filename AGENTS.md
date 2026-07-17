@@ -34,7 +34,9 @@ Excluded: payments, owner/partner accounts, multi-tenancy, complex RBAC, currenc
 At thread start, read this file, `PROJECT_STATE.md`, relevant guide/plan sections, Git status, and recent commits. Use targeted search. Keep `PROJECT_STATE.md` under 250 lines. Store accepted plans in `.agent/plans/` and follow `.agent/PLANS.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
+
 # This is NOT the Next.js you know
 
 This version has breaking changes. APIs, conventions, and file structure may differ from prior releases. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code and heed deprecation notices.
+
 <!-- END:nextjs-agent-rules -->

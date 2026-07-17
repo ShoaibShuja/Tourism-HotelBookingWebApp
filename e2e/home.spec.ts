@@ -10,5 +10,7 @@ test("navigates from the public home page to hotel discovery", async ({ page }) 
   await page.goto("/en");
   await page.getByRole("link", { name: "Browse hotels" }).click();
   await expect(page).toHaveURL(/\/en\/hotels$/);
-  await expect(page.getByRole("heading", { name: "Hotels and guesthouses" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Hotels and guesthouses" }),
+  ).toBeVisible();
 });

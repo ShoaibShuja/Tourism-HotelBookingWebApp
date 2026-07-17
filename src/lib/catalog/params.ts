@@ -5,8 +5,14 @@ type SearchParams = Record<string, string | string[] | undefined>;
 
 const querySchema = z.object({
   q: z.string().trim().min(1).max(120).optional(),
-  province: z.string().regex(/^[a-z0-9-]+$/).optional(),
-  city: z.string().regex(/^[a-z0-9-]+$/).optional(),
+  province: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
+  city: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
   category: z.string().trim().min(1).max(100).optional(),
   min_price: z.coerce.number().int().min(0).max(1_000_000).optional(),
   max_price: z.coerce.number().int().min(0).max(1_000_000).optional(),
@@ -19,7 +25,11 @@ function first(value: string | string[] | undefined) {
 }
 
 export function parseCatalogFilters(searchParams: SearchParams): CatalogFilters {
-  const parsed = querySchema.safeParse(Object.fromEntries(Object.entries(searchParams).map(([key, value]) => [key, first(value)])));
+  const parsed = querySchema.safeParse(
+    Object.fromEntries(
+      Object.entries(searchParams).map(([key, value]) => [key, first(value)]),
+    ),
+  );
   if (!parsed.success) return { page: 1 };
   const value = parsed.data;
   return {
@@ -34,7 +44,11 @@ export function parseCatalogFilters(searchParams: SearchParams): CatalogFilters 
   };
 }
 
-export function catalogHref(pathname: string, filters: CatalogFilters, changes: Partial<CatalogFilters> = {}) {
+export function catalogHref(
+  pathname: string,
+  filters: CatalogFilters,
+  changes: Partial<CatalogFilters> = {},
+) {
   const next = { ...filters, ...changes };
   const params = new URLSearchParams();
   if (next.q) params.set("q", next.q);
