@@ -13,6 +13,7 @@ select has_function('public', 'complete_booking', array['uuid']);
 select has_function('public', 'create_booking_request', array['uuid', 'date', 'date', 'smallint', 'text', 'text', 'text', 'uuid']);
 select has_function('public', 'get_hotel_unavailable_ranges', array['uuid', 'date', 'date']);
 select has_index('public', 'bookings', 'bookings_user_request_token_key');
+select has_trigger('public', 'bookings', 'bookings_rate_limit');
 
 -- Policy checks use request claims, not frontend authorization. Extend these fixtures after auth test users are seeded.
 select row_security_active('public', 'profiles');
