@@ -5,5 +5,12 @@ const locales = ["en", "fa", "ps"];
 const publicPaths = ["", "/hotels", "/attractions", "/contact"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return locales.flatMap((locale) => publicPaths.map((path) => ({ url: new URL(`/${locale}${path}`, siteUrl).toString(), lastModified: new Date(), changeFrequency: path ? "weekly" : "daily", priority: path ? 0.7 : 1 })));
+  return locales.flatMap((locale) =>
+    publicPaths.map((path) => ({
+      url: new URL(`/${locale}${path}`, siteUrl).toString(),
+      lastModified: new Date(),
+      changeFrequency: path ? "weekly" : "daily",
+      priority: path ? 0.7 : 1,
+    })),
+  );
 }

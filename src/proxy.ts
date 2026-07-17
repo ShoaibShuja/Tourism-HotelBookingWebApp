@@ -9,7 +9,8 @@ export default async function proxy(request: NextRequest) {
   const response = intlMiddleware(request);
   const user = await refreshSupabaseSession(request, response);
   const match = request.nextUrl.pathname.match(/^\/(en|fa|ps)\/(account|admin)(?:\/|$)/);
-  if (match && !user) return NextResponse.redirect(new URL(`/${match[1]}/auth/sign-in`, request.url));
+  if (match && !user)
+    return NextResponse.redirect(new URL(`/${match[1]}/auth/sign-in`, request.url));
   return response;
 }
 

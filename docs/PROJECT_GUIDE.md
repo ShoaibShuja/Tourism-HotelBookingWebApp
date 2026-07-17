@@ -8,16 +8,16 @@ It deliberately does **not** take payments, provide hotel-owner accounts, chat, 
 
 ## 2. Folder guide
 
-| Path | Purpose |
-| --- | --- |
-| `src/app` | Pages, routes, server actions, metadata, and global styles. |
-| `src/components` | Reusable public, booking, admin, and form interface pieces. |
-| `messages` | English, Dari, and Pashto interface text. |
-| `src/lib` | Supabase clients, schemas, repositories, formatting, and SEO. |
-| `supabase/migrations` | Ordered database and security changes. |
-| `supabase/functions` | The scheduled booking-notification sender. |
-| `supabase/seed.sql` | Fictional local-only sample data. |
-| `e2e` and `src/**/*.test.tsx` | Browser and unit/component checks. |
+| Path                          | Purpose                                                       |
+| ----------------------------- | ------------------------------------------------------------- |
+| `src/app`                     | Pages, routes, server actions, metadata, and global styles.   |
+| `src/components`              | Reusable public, booking, admin, and form interface pieces.   |
+| `messages`                    | English, Dari, and Pashto interface text.                     |
+| `src/lib`                     | Supabase clients, schemas, repositories, formatting, and SEO. |
+| `supabase/migrations`         | Ordered database and security changes.                        |
+| `supabase/functions`          | The scheduled booking-notification sender.                    |
+| `supabase/seed.sql`           | Fictional local-only sample data.                             |
+| `e2e` and `src/**/*.test.tsx` | Browser and unit/component checks.                            |
 
 ## 3. Local setup
 
@@ -33,18 +33,18 @@ For a local database, install the Supabase CLI, run `supabase start`, then `supa
 
 Set public values in Vercel for **Production and Preview**. Put Edge Function secrets only in Supabase. Never commit `.env.local` or real values.
 
-| Variable | Visibility | Where it comes from | Use |
-| --- | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Public | Final HTTPS domain, for example `https://example.com` | Canonical URLs, sitemap, robots, and production validation. No trailing slash. |
-| `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase Dashboard: Connect or Settings > API | Browser/server connection to this project. |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public | Supabase Dashboard: Connect or Settings > API | Browser/server public API access. |
-| `SUPABASE_URL` | Server-only, supplied by Supabase | Deployed Edge Function runtime | Function connection URL; do not set it in Vercel. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only, Edge Function | Supabase Dashboard: Settings > API | Lets the notification function process its outbox. |
-| `RESEND_API_KEY` | Server-only, Edge Function | Resend: API Keys | Sends booking emails. |
-| `RESEND_FROM_EMAIL` | Server-only, Edge Function | A mailbox on a verified Resend domain | The visible sender, such as `Bookings <bookings@example.com>`. |
-| `ADMIN_NOTIFICATION_EMAIL` | Server-only, Edge Function | Owner-controlled inbox | Receives new-booking alerts. |
-| `NOTIFICATION_CRON_SECRET` | Server-only, Edge Function/scheduler | Generate a long random secret | Authorizes the scheduler call. |
-| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` | Server-only, optional | Generate once | Needed only for multiple self-hosted Next.js instances, not normal Vercel use. |
+| Variable                               | Visibility                           | Where it comes from                                   | Use                                                                            |
+| -------------------------------------- | ------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`                 | Public                               | Final HTTPS domain, for example `https://example.com` | Canonical URLs, sitemap, robots, and production validation. No trailing slash. |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Public                               | Supabase Dashboard: Connect or Settings > API         | Browser/server connection to this project.                                     |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public                               | Supabase Dashboard: Connect or Settings > API         | Browser/server public API access.                                              |
+| `SUPABASE_URL`                         | Server-only, supplied by Supabase    | Deployed Edge Function runtime                        | Function connection URL; do not set it in Vercel.                              |
+| `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, Edge Function           | Supabase Dashboard: Settings > API                    | Lets the notification function process its outbox.                             |
+| `RESEND_API_KEY`                       | Server-only, Edge Function           | Resend: API Keys                                      | Sends booking emails.                                                          |
+| `RESEND_FROM_EMAIL`                    | Server-only, Edge Function           | A mailbox on a verified Resend domain                 | The visible sender, such as `Bookings <bookings@example.com>`.                 |
+| `ADMIN_NOTIFICATION_EMAIL`             | Server-only, Edge Function           | Owner-controlled inbox                                | Receives new-booking alerts.                                                   |
+| `NOTIFICATION_CRON_SECRET`             | Server-only, Edge Function/scheduler | Generate a long random secret                         | Authorizes the scheduler call.                                                 |
+| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`   | Server-only, optional                | Generate once                                         | Needed only for multiple self-hosted Next.js instances, not normal Vercel use. |
 
 Production builds require the first three values. The app intentionally has no Vercel service-role or Resend value; the blank secret entries in `.env.example` document the separate Supabase Edge Function configuration.
 
@@ -76,11 +76,11 @@ For the first administrator, `granted_by` may be `NULL`. Later grants should rec
 
 ## 6. Storage, maps, and email
 
-| Area | Production expectation |
-| --- | --- |
-| Images | Migrations create private `hotel-images` and `attraction-images` buckets. Only administrators can upload; storage accepts JPEG, PNG, or WebP up to 8 MB and approved paths. Do not make buckets public. |
-| Maps | Maps use an OpenStreetMap embed and need no API key. Add valid latitude/longitude to each listing. If changing providers, update `src/components/discovery/map-embed.tsx`, CSP in `next.config.ts`, and this guide. |
-| Email | Verify the sender domain in Resend, configure its DNS records, and use a sender on that verified domain. Set Edge Function secrets in Supabase. |
+| Area   | Production expectation                                                                                                                                                                                              |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Images | Migrations create private `hotel-images` and `attraction-images` buckets. Only administrators can upload; storage accepts JPEG, PNG, or WebP up to 8 MB and approved paths. Do not make buckets public.             |
+| Maps   | Maps use an OpenStreetMap embed and need no API key. Add valid latitude/longitude to each listing. If changing providers, update `src/components/discovery/map-embed.tsx`, CSP in `next.config.ts`, and this guide. |
+| Email  | Verify the sender domain in Resend, configure its DNS records, and use a sender on that verified domain. Set Edge Function secrets in Supabase.                                                                     |
 
 To deploy notifications: install/log in to the Supabase CLI, set the five Edge Function secrets in the dashboard or with a gitignored env file, then run `supabase functions deploy dispatch-notifications`. `supabase/config.toml` deliberately disables gateway JWT validation for this function because its handler requires `Authorization: Bearer <NOTIFICATION_CRON_SECRET>` instead. Configure one trusted scheduler to call the function on a regular interval with that exact header. Do not expose the URL or secret in client code.
 
@@ -105,51 +105,51 @@ Open `/{locale}/admin`. Add a hotel or attraction as a draft, complete English/D
 
 ### Brand and content changes
 
-| Change | File or place |
-| --- | --- |
-| Brand name/navigation/footer words | `messages/*.json` under `Navigation` and `Footer`. |
-| Logo | `src/components/layout/site-navigation.tsx`; add a licensed asset under `public/` if needed. |
-| Forest Green and Cream | Semantic tokens at the top of `src/app/globals.css`; change tokens, not scattered component colors. |
-| Interface text/translations | Matching keys in all `messages/*.json` files; retain `fa`/`ps` RTL support. |
-| Contact form behavior | `src/app/[locale]/(public)/contact/page.tsx` and `src/components/trust/contact-form.tsx`. |
-| Map provider | `src/components/discovery/map-embed.tsx` and `next.config.ts`. |
-| Email sender/alerts | Supabase Edge Function secrets, `supabase/functions/dispatch-notifications/index.ts`, and Resend. |
+| Change                             | File or place                                                                                       |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Brand name/navigation/footer words | `messages/*.json` under `Navigation` and `Footer`.                                                  |
+| Logo                               | `src/components/layout/site-navigation.tsx`; add a licensed asset under `public/` if needed.        |
+| Forest Green and Cream             | Semantic tokens at the top of `src/app/globals.css`; change tokens, not scattered component colors. |
+| Interface text/translations        | Matching keys in all `messages/*.json` files; retain `fa`/`ps` RTL support.                         |
+| Contact form behavior              | `src/app/[locale]/(public)/contact/page.tsx` and `src/components/trust/contact-form.tsx`.           |
+| Map provider                       | `src/components/discovery/map-embed.tsx` and `next.config.ts`.                                      |
+| Email sender/alerts                | Supabase Edge Function secrets, `supabase/functions/dispatch-notifications/index.ts`, and Resend.   |
 
 ## 9. Recovery and maintenance
 
-| Situation | Safe response |
-| --- | --- |
-| Failed Vercel deployment | Use Vercel Deployments to promote the last known-good deployment. Then fix and redeploy from Git; do not edit production files in the browser. |
-| Failed migration | Stop the rollout, restore from the pre-change backup if data changed, and create a new corrective migration. Do not edit or rerun a partially applied file blindly. Use `supabase migration repair` only after understanding the migration history. |
-| Failed emails | Inspect `notification_outbox` for `failed` status and `last_error_code`; confirm function secrets, verified sender domain, scheduler header, and Resend logs. The function retries up to five times. |
-| Database backup | Enable and verify the plan’s point-in-time/daily backup capability before launch. Periodically test restore into a separate project. |
-| Storage backup | Private bucket files are not covered by a SQL-only export. Schedule a secure object copy/export and test restoring a sample image plus its database reference. |
-| Dependency updates | Create a branch, update with pnpm, review lockfile and release notes, run all checks, deploy Preview, then merge. Apply security updates promptly. |
-| Basic security | Review administrators, Auth redirect URLs, Vercel/Supabase/Resend access, DNS, secrets, and failed email records quarterly. Rotate secrets after staff changes or suspected exposure. |
+| Situation                | Safe response                                                                                                                                                                                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Failed Vercel deployment | Use Vercel Deployments to promote the last known-good deployment. Then fix and redeploy from Git; do not edit production files in the browser.                                                                                                      |
+| Failed migration         | Stop the rollout, restore from the pre-change backup if data changed, and create a new corrective migration. Do not edit or rerun a partially applied file blindly. Use `supabase migration repair` only after understanding the migration history. |
+| Failed emails            | Inspect `notification_outbox` for `failed` status and `last_error_code`; confirm function secrets, verified sender domain, scheduler header, and Resend logs. The function retries up to five times.                                                |
+| Database backup          | Enable and verify the plan’s point-in-time/daily backup capability before launch. Periodically test restore into a separate project.                                                                                                                |
+| Storage backup           | Private bucket files are not covered by a SQL-only export. Schedule a secure object copy/export and test restoring a sample image plus its database reference.                                                                                      |
+| Dependency updates       | Create a branch, update with pnpm, review lockfile and release notes, run all checks, deploy Preview, then merge. Apply security updates promptly.                                                                                                  |
+| Basic security           | Review administrators, Auth redirect URLs, Vercel/Supabase/Resend access, DNS, secrets, and failed email records quarterly. Rotate secrets after staff changes or suspected exposure.                                                               |
 
 ## 10. Checks and common problems
 
 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build` under Node 22 after `pnpm install --frozen-lockfile`.
 
-| Problem | Likely fix |
-| --- | --- |
-| Build says a public production value is missing | Add the three required `NEXT_PUBLIC_*` values in the relevant Vercel environment and redeploy. |
-| Auth email returns to the wrong page | Correct Site URL and allowed `/auth/callback` URLs in Supabase. |
-| `/en/admin` redirects to Account | The signed-in user is not in `administrator_users`; grant safely through the SQL Editor. |
-| Image upload fails | Check administrator membership, private bucket policies, 8 MB maximum, image format, and required path pattern. |
-| Map is empty | Add valid latitude and longitude; OpenStreetMap needs no key. |
-| Email stays pending/failed | Check scheduler, function deployment, secrets, verified Resend sender, and outbox error code. |
-| Local build fails on Node 24 | Use Node 22; the local Next Intl SWC plugin is not compatible with the recorded Node 24 environment. |
+| Problem                                         | Likely fix                                                                                                      |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Build says a public production value is missing | Add the three required `NEXT_PUBLIC_*` values in the relevant Vercel environment and redeploy.                  |
+| Auth email returns to the wrong page            | Correct Site URL and allowed `/auth/callback` URLs in Supabase.                                                 |
+| `/en/admin` redirects to Account                | The signed-in user is not in `administrator_users`; grant safely through the SQL Editor.                        |
+| Image upload fails                              | Check administrator membership, private bucket policies, 8 MB maximum, image format, and required path pattern. |
+| Map is empty                                    | Add valid latitude and longitude; OpenStreetMap needs no key.                                                   |
+| Email stays pending/failed                      | Check scheduler, function deployment, secrets, verified Resend sender, and outbox error code.                   |
+| Local build fails on Node 24                    | Use Node 22; the local Next Intl SWC plugin is not compatible with the recorded Node 24 environment.            |
 
 ## 11. Phase history and glossary
 
-| Phase | Major result |
-| --- | --- |
-| Foundation | Locale-aware Next.js, Supabase schema/RLS, storage, and local seed scaffolding. |
-| Discovery | Database-backed localized catalog, search, filters, maps, gallery, and SEO. |
-| Booking and admin | Request-to-book, booking states, secure management, availability, and dashboard. |
-| Trust | Favorites, reviews, inquiries, notification outbox, and Resend function. |
-| Hardening | CI, headers, robots/sitemap, upload limits, booking throttle, and recovery safeguards. |
-| Deployment preparation | Production validation and beginner operating runbooks. |
+| Phase                  | Major result                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| Foundation             | Locale-aware Next.js, Supabase schema/RLS, storage, and local seed scaffolding.        |
+| Discovery              | Database-backed localized catalog, search, filters, maps, gallery, and SEO.            |
+| Booking and admin      | Request-to-book, booking states, secure management, availability, and dashboard.       |
+| Trust                  | Favorites, reviews, inquiries, notification outbox, and Resend function.               |
+| Hardening              | CI, headers, robots/sitemap, upload limits, booking throttle, and recovery safeguards. |
+| Deployment preparation | Production validation and beginner operating runbooks.                                 |
 
 **Callback**: the URL that finishes email confirmation or password recovery. **Migration**: a versioned database change. **RLS**: database rules that decide which rows a person may access. **Edge Function**: server code hosted by Supabase. **Outbox**: durable email work waiting to be sent. **Preview deployment**: a private Vercel build for checking a branch before production.

@@ -5,7 +5,12 @@ import { bookingRequestSchema } from "@/lib/booking/schema";
 import { kabulToday } from "@/lib/booking/dates";
 import { createClient } from "@/lib/supabase/server";
 
-export type BookingActionResult = { status: "success"; bookingId: string } | { status: "error"; code: "invalid" | "past" | "unavailable" | "unauthorized" | "failed" };
+export type BookingActionResult =
+  | { status: "success"; bookingId: string }
+  | {
+      status: "error";
+      code: "invalid" | "past" | "unavailable" | "unauthorized" | "failed";
+    };
 
 export async function createBookingRequest(input: unknown): Promise<BookingActionResult> {
   const parsed = bookingRequestSchema.safeParse(input);
@@ -13,7 +18,9 @@ export async function createBookingRequest(input: unknown): Promise<BookingActio
   if (parsed.data.checkIn < kabulToday()) return { status: "error", code: "past" };
 
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return { status: "error", code: "unauthorized" };
 
   const { data, error } = await supabase.rpc("create_booking_request", {

@@ -18,21 +18,34 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export default async function LocaleLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ locale: string }> }>) {
+export default async function LocaleLayout({
+  children,
+  params,
+}: Readonly<{ children: React.ReactNode; params: Promise<{ locale: string }> }>) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
   setRequestLocale(locale);
-  const [messages, common] = await Promise.all([getMessages(), getTranslations("Common")]);
+  const [messages, common] = await Promise.all([
+    getMessages(),
+    getTranslations("Common"),
+  ]);
   const direction = rtlLocales.has(locale) ? "rtl" : "ltr";
 
   return (
     <html dir={direction} lang={locale} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col antialiased">
         <NextIntlClientProvider messages={messages}>
-          <a className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground" href="#main-content">{common("skipToContent")}</a>
+          <a
+            className="focus:bg-primary focus:text-primary-foreground sr-only focus:not-sr-only focus:absolute focus:top-3 focus:z-50 focus:rounded-md focus:px-4 focus:py-2"
+            href="#main-content"
+          >
+            {common("skipToContent")}
+          </a>
           <SiteHeader locale={locale} />
-          <main className="flex-1" id="main-content">{children}</main>
+          <main className="flex-1" id="main-content">
+            {children}
+          </main>
           <SiteFooter />
         </NextIntlClientProvider>
       </body>
