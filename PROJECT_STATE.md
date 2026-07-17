@@ -22,6 +22,7 @@
 
 ## Validation status
 
+- Production anonymous catalog reads reproduced `42501: permission denied for function is_administrator`; migration `20260717000800` restores only the helper execute privilege required by RLS and keeps the private schema inaccessible.
 - Source audit confirmed ordered migrations, private image buckets, callback route `/auth/callback`, OpenStreetMap CSP allowance, and generated robots/sitemap routes.
 - Restored the Supabase database contract's required `Relationships` shape so the locked client no longer infers queried table rows as `never` during the Vercel build typecheck.
 - The Next.js TypeScript project excludes the separately validated Deno Edge Function.
@@ -42,4 +43,4 @@
 
 ## Next step
 
-Push the pending documentation and build-fix commits, confirm Vercel deploys the new `main` commit rather than `e4fdc7d`, then verify `/en`, `/robots.txt`, and `/sitemap.xml` before continuing the release checklist.
+Apply migration `20260717000800` to production, verify anonymous hotel and attraction reads no longer return `42501`, then check `/en`, `/robots.txt`, and `/sitemap.xml` before continuing the release checklist.

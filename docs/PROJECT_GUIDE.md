@@ -145,6 +145,7 @@ When a typed Supabase query switches between related tables, keep each table pai
 | Problem                                         | Likely fix                                                                                                      |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Build says a public production value is missing | Add both required public Supabase values in the relevant Vercel environment and redeploy.                       |
+| Public pages report `is_administrator` denied   | Apply all migrations; RLS requires the narrowly scoped grants in migration `20260717000800`.                    |
 | Auth email returns to the wrong page            | Correct Site URL and allowed `/auth/callback` URLs in Supabase.                                                 |
 | `/en/admin` redirects to Account                | The signed-in user is not in `administrator_users`; grant safely through the SQL Editor.                        |
 | Image upload fails                              | Check administrator membership, private bucket policies, 8 MB maximum, image format, and required path pattern. |
