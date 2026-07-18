@@ -5,6 +5,7 @@
 ### Added
 
 - Added a rerunnable Supabase SQL Editor demo seed with real Afghan geographic and heritage references plus clearly labeled demo operational records for the catalog, booking, inquiry, favorite, review, and notification workflows.
+- Added explicit interactive-map coordinate coverage and a post-seed coordinate check to the hosted SQL Editor demo seed.
 - Added on-demand MapLibre maps backed by the free OpenFreeMap Positron style, with localized controls, visible attribution, resilient failure states, and an administrator coordinate picker.
 
 ### Fixed

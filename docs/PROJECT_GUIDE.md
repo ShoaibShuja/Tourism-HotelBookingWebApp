@@ -73,7 +73,7 @@ Migrations are applied in filename order. Do not rename applied migration timest
 
 ### Load hosted demo data
 
-For a populated demo environment, use `supabase/hosted-demo-seed.sql` in the Supabase SQL Editor after all migrations are applied. First create a test Auth user, copy its `public.profiles.id`, and replace the script placeholder. The script preserves Auth users and roles, seeds the catalog, availability, all booking states, favorites, a completed-stay review, inquiries, and non-deliverable notification history. It cannot upload private Storage objects; upload licensed images through the administrator interface after seeding. Its cities and heritage entries are real, while accommodation, price, availability, contact, and review records are explicitly demo data and must not be treated as live inventory.
+For a populated demo environment, use `supabase/hosted-demo-seed.sql` in the Supabase SQL Editor after all migrations are applied. First create a test Auth user, copy its `public.profiles.id`, and replace the script placeholder. The script preserves Auth users and roles, seeds the catalog, valid map coordinates for every demo hotel and attraction, availability, all booking states, favorites, a completed-stay review, inquiries, and non-deliverable notification history. It cannot upload private Storage objects; upload licensed images through the administrator interface after seeding. Its cities and heritage entries are real, while accommodation, price, availability, contact, and review records are explicitly demo data and must not be treated as live inventory.
 
 ### Create the single administrator safely
 

@@ -3,6 +3,8 @@
 -- REPLACE_WITH_EXISTING_PROFILE_UUID below with that user's public.profiles.id.
 -- This script never creates auth.users, changes profiles, grants administrator access,
 -- uploads Storage objects, or sends email. It is rerunnable for its catalog data.
+-- Every seeded hotel and attraction includes a valid latitude/longitude pair so the
+-- interactive MapLibre map and administrator coordinate editor have demo data to use.
 -- Geographic and heritage entries use real Afghan places. Accommodation names, prices,
 -- availability, guest details, inquiries, and reviews are clearly marked demo content.
 
@@ -279,3 +281,7 @@ commit;
 -- select status, count(*) from public.contact_inquiries group by status order by status;
 -- select count(*) as hotels from public.hotels where is_active;
 -- select count(*) as attractions from public.attractions where is_active;
+-- select 'hotels' as listing_type, slug, latitude, longitude from public.hotels where is_active and latitude is not null and longitude is not null
+-- union all
+-- select 'attractions', slug, latitude, longitude from public.attractions where is_active and latitude is not null and longitude is not null
+-- order by listing_type, slug;
