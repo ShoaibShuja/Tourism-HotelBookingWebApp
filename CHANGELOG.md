@@ -10,6 +10,7 @@
 ### Fixed
 
 - Fixed local development startup by pinning Turbopack's workspace root and using Next.js Webpack mode for this workstation's linked Next package.
+- Allowed Webpack Fast Refresh's `unsafe-eval` in development only and redirected the legacy `/dashboard` URL to `/en/admin`.
 - Restored the minimum administrator-helper execute permission required for anonymous and authenticated RLS policy evaluation while keeping the private schema inaccessible.
 - Preserved Supabase table/foreign-key type correlation across administrator and public catalog queries so Vercel can type-check every narrowed query path.
 - Aligned React Hook Form with Zod's coerced input and parsed output types, and adapted the legacy discovery fixture component to the production card contract.

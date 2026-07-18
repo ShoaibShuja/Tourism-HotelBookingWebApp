@@ -29,6 +29,8 @@ It deliberately does **not** take payments, provide hotel-owner accounts, chat, 
 
 The Next.js configuration fixes Turbopack's filesystem root to this repository. On this workstation, `npm run dev` and `pnpm dev` use Next.js Webpack mode because its linked Next package cannot resolve Turbopack modules from `src/app`. Production builds remain unchanged.
 
+Webpack Fast Refresh needs the development-only CSP allowance for `unsafe-eval`; it is not sent in production. The public entry point is `/{locale}` and the dashboard routes are `/{locale}/account` and `/{locale}/admin`. A legacy `/dashboard` request redirects to `/en/admin`.
+
 For a local database, install the Supabase CLI, run `supabase start`, then `supabase db reset`. The reset loads `supabase/seed.sql` locally. Never link a production project before running that command.
 
 ## 4. Environment values
