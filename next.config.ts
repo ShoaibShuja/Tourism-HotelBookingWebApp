@@ -1,12 +1,17 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { fileURLToPath } from "node:url";
 
 const defaultMapStyleUrl = "https://tiles.openfreemap.org/styles/positron";
+const projectRoot = fileURLToPath(new URL(".", import.meta.url));
 const mapStyleOrigin = new URL(
   process.env.NEXT_PUBLIC_MAP_STYLE_URL ?? defaultMapStyleUrl,
 ).origin;
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    root: projectRoot,
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "8mb",

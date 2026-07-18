@@ -27,6 +27,8 @@ It deliberately does **not** take payments, provide hotel-owner accounts, chat, 
 4. Fill the three public values below, then run `pnpm dev`.
 5. Visit `http://localhost:3000`; it redirects to `/en`.
 
+The Next.js configuration fixes Turbopack's filesystem root to this repository. On this workstation, `npm run dev` and `pnpm dev` use Next.js Webpack mode because its linked Next package cannot resolve Turbopack modules from `src/app`. Production builds remain unchanged.
+
 For a local database, install the Supabase CLI, run `supabase start`, then `supabase db reset`. The reset loads `supabase/seed.sql` locally. Never link a production project before running that command.
 
 ## 4. Environment values
