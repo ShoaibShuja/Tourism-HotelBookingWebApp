@@ -1,4 +1,4 @@
-# Afghan Tourism and Hotel Booking System
+# Khawas Tourism and Hotel Booking
 
 Multilingual, request-to-book discovery for Afghan hotels and attractions. Travelers pay at the property; there are no online payments, hotel-owner accounts, chat, or marketplace features.
 

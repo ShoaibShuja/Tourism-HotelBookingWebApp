@@ -1,4 +1,4 @@
-# Afghan Tourism and Hotel Booking System
+# Khawas Tourism and Hotel Booking
 
 ## Product contract
 

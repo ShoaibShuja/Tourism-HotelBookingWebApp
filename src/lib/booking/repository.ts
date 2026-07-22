@@ -2,6 +2,7 @@ import "server-only";
 
 import type { AppLocale } from "@/i18n/routing";
 import type { CatalogImage } from "@/lib/catalog/types";
+import { getListingFallbackCover } from "@/lib/catalog/fallback-images";
 import { signListingCovers } from "@/lib/catalog/signed-images";
 import type { BookingStatus, Database } from "@/lib/supabase/database.types";
 import type { createClient } from "@/lib/supabase/server";
@@ -89,6 +90,7 @@ export async function getTravelerBookings(
   return bookings.map((booking) => {
     const hotel = hotelById.get(booking.hotel_id);
     const title = titleByHotelId.get(booking.hotel_id);
+    const managedCover = coverByHotelId.get(booking.hotel_id);
     return {
       ...booking,
       status: booking.status as BookingStatus,
@@ -98,7 +100,9 @@ export async function getTravelerBookings(
               slug: hotel.slug,
               title,
               city: cityById.get(hotel.city_id) ?? "",
-              image: coverByHotelId.get(hotel.id) ?? null,
+              image: managedCover?.url
+                ? managedCover
+                : getListingFallbackCover("hotel", hotel.slug, title, locale),
             }
           : null,
     };

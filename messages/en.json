@@ -1,7 +1,9 @@
 {
   "Navigation": {
     "label": "Primary navigation",
-    "brand": "Afghan Tourism",
+    "brand": "Khawas Tourism and Hotel Booking",
+    "brandShort": "Khawas",
+    "brandTagline": "Tourism and Hotel Booking",
     "hotels": "Hotels",
     "attractions": "Places",
     "contact": "Contact",

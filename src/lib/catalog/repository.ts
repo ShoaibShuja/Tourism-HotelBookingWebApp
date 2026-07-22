@@ -4,6 +4,10 @@ import { createClient } from "@supabase/supabase-js";
 import type { AppLocale } from "@/i18n/routing";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Database } from "@/lib/supabase/database.types";
+import {
+  getListingFallbackCover,
+  getListingFallbackImages,
+} from "@/lib/catalog/fallback-images";
 import type {
   CatalogCard,
   CatalogDetail,
@@ -453,6 +457,7 @@ export async function getCatalogPage({
       kind === "hotel"
         ? reviewSummary(reviews, record.id)
         : { reviewCount: 0, averageRating: null };
+    const managedCover = coverById.get(record.id);
     return [
       {
         id: record.id,
@@ -470,7 +475,9 @@ export async function getCatalogPage({
           longitude: record.longitude,
           address: translation.address ?? null,
         },
-        image: coverById.get(record.id) ?? null,
+        image: managedCover?.url
+          ? managedCover
+          : getListingFallbackCover(kind, record.slug, translation.title, locale),
         priceFrom: kind === "hotel" ? record.base_price_afn : null,
         starRating: kind === "hotel" ? Number(record.star_rating) : null,
         ...summary,
@@ -537,7 +544,11 @@ export async function getCatalogDetail(
         .in("id", amenityIds)
     : { data: [], error: null };
   if (amenitiesError) throw amenitiesError;
-  const images = await signedImages(imageBucket, imagesData, locale);
+  const managedImages = await signedImages(imageBucket, imagesData, locale);
+  const availableManagedImages = managedImages.filter((image) => image.url);
+  const images = availableManagedImages.length
+    ? availableManagedImages
+    : getListingFallbackImages(kind, record.slug, translation.title, locale);
   const reviews: CatalogReview[] = reviewsResult.data.map((review) => ({
     rating: review.rating,
     title: review.title,

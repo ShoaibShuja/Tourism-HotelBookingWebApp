@@ -9,11 +9,32 @@ import { rtlLocales, routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/seo";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/config";
 
-export const metadata: Metadata = {
-  title: "Afghan Tourism",
-  description: "Discover hotels and places across Afghanistan.",
-  metadataBase: siteUrl,
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const [navigation, footer] = await Promise.all([
+    getTranslations({ locale, namespace: "Navigation" }),
+    getTranslations({ locale, namespace: "Footer" }),
+  ]);
+
+  return {
+    applicationName: "Khawas Tourism and Hotel Booking",
+    title: {
+      default: navigation("brand"),
+      template: `%s | ${navigation("brand")}`,
+    },
+    description: footer("notice"),
+    metadataBase: siteUrl,
+    icons: {
+      icon: "/images/brand/khawas-mark.png",
+      apple: "/images/brand/khawas-mark.png",
+    },
+  };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
