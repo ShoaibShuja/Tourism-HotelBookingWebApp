@@ -5,6 +5,7 @@ import { Menu, X, ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { AppLocale } from "@/i18n/routing";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const localeNames: Record<AppLocale, string> = { en: "English", fa: "دری", ps: "پښتو" };
 
@@ -24,6 +25,11 @@ export function SiteNavigation({
     ["attractions", labels.attractions],
     ["contact", labels.contact],
   ] as const;
+  const themeLabels = {
+    dark: labels.useDarkTheme,
+    light: labels.useLightTheme,
+    toggle: labels.themeToggle,
+  };
   return (
     <header className="bg-background sticky top-0 z-30 border-b">
       <nav
@@ -43,6 +49,7 @@ export function SiteNavigation({
               {label}
             </Link>
           ))}
+          <ThemeToggle labels={themeLabels} />
           <LocaleMenu
             locale={locale}
             label={labels.locale}
@@ -90,6 +97,9 @@ export function SiteNavigation({
                   {localeNames[nextLocale]}
                 </Link>
               ))}
+            </div>
+            <div className="mt-2 border-t pt-3">
+              <ThemeToggle labels={themeLabels} showLabel />
             </div>
             <Link
               className="bg-primary text-primary-foreground mt-2 rounded-md px-4 py-3 text-center font-semibold"

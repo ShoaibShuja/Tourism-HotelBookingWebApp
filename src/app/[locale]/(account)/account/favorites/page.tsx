@@ -1,7 +1,11 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { requireUser } from "@/lib/auth/require-user";
+import { SavedPlaceCard } from "@/components/account/saved-place-card";
+import { EmptyState, EmptyStateLink } from "@/components/ui/empty-state";
 import type { AppLocale } from "@/i18n/routing";
+import { getSavedPlaces } from "@/lib/account/repository";
+import { requireUser } from "@/lib/auth/require-user";
 
 export const dynamic = "force-dynamic";
 
@@ -12,93 +16,65 @@ export default async function FavoritesPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, favoritesText, { supabase, user }] = await Promise.all([
-    getTranslations("Account"),
+  const [t, accountText, { supabase, user }] = await Promise.all([
     getTranslations("Favorites"),
+    getTranslations("Account"),
     requireUser(locale),
   ]);
-  const { data: favorites, error } = await supabase
-    .from("favorites")
-    .select("hotel_id, attraction_id")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  const hotelIds = favorites.flatMap((item) => (item.hotel_id ? [item.hotel_id] : []));
-  const attractionIds = favorites.flatMap((item) =>
-    item.attraction_id ? [item.attraction_id] : [],
-  );
-  const [hotels, attractions, hotelTranslations, attractionTranslations] =
-    await Promise.all([
-      hotelIds.length
-        ? supabase.from("hotels").select("id, slug").in("id", hotelIds)
-        : Promise.resolve({ data: [], error: null }),
-      attractionIds.length
-        ? supabase.from("attractions").select("id, slug").in("id", attractionIds)
-        : Promise.resolve({ data: [], error: null }),
-      hotelIds.length
-        ? supabase
-            .from("hotel_translations")
-            .select("hotel_id, title")
-            .eq("locale", locale)
-            .in("hotel_id", hotelIds)
-        : Promise.resolve({ data: [], error: null }),
-      attractionIds.length
-        ? supabase
-            .from("attraction_translations")
-            .select("attraction_id, title")
-            .eq("locale", locale)
-            .in("attraction_id", attractionIds)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
-  if (
-    hotels.error ||
-    attractions.error ||
-    hotelTranslations.error ||
-    attractionTranslations.error
-  )
-    throw (
-      hotels.error ??
-      attractions.error ??
-      hotelTranslations.error ??
-      attractionTranslations.error
-    );
-  const entries = [
-    ...hotels.data.map((item) => ({
-      ...item,
-      kind: "hotels",
-      title: hotelTranslations.data.find(
-        (translation) => translation.hotel_id === item.id,
-      )?.title,
-    })),
-    ...attractions.data.map((item) => ({
-      ...item,
-      kind: "attractions",
-      title: attractionTranslations.data.find(
-        (translation) => translation.attraction_id === item.id,
-      )?.title,
-    })),
-  ];
+  const savedPlaces = await getSavedPlaces(supabase, locale, user.id);
+  const cardLabels = {
+    hotel: t("hotel"),
+    attraction: t("attraction"),
+    unavailable: t("unavailable"),
+    view: t("view"),
+  };
+
   return (
     <section className="shell section-space">
-      <p className="eyebrow">{favoritesText("title")}</p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-tight">
-        {favoritesText("title")}
-      </h1>
-      {entries.length ? (
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-          {entries.map((entry) => (
-            <li className="bg-surface rounded-lg border p-4" key={entry.id}>
-              <Link
-                className="font-semibold hover:underline"
-                href={`/${locale}/${entry.kind}/${entry.slug}`}
-              >
-                {entry.title ?? t("hotelUnavailable")}
-              </Link>
-            </li>
+      <Link
+        className="text-primary hover:text-primary-hover inline-flex min-h-11 items-center gap-2 text-sm font-semibold transition-colors"
+        href={`/${locale}/account`}
+      >
+        <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
+        {accountText("returnToAccount")}
+      </Link>
+      <div className="mt-5 max-w-2xl">
+        <p className="eyebrow">{accountText("title")}</p>
+        <h1 className="display-title mt-2 text-4xl font-semibold tracking-tight">
+          {t("title")}
+        </h1>
+        <p className="text-muted-foreground mt-3">{t("description")}</p>
+      </div>
+      {savedPlaces.length ? (
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {savedPlaces.map((place) => (
+            <SavedPlaceCard
+              key={`${place.kind}-${place.id}`}
+              labels={cardLabels}
+              locale={locale}
+              place={place}
+            />
           ))}
-        </ul>
+        </div>
       ) : (
-        <p className="text-muted-foreground mt-6">{favoritesText("empty")}</p>
+        <div className="mt-8">
+          <EmptyState
+            action={
+              <div className="flex flex-wrap justify-center gap-3">
+                <EmptyStateLink href={`/${locale}/hotels`} label={t("browseHotels")} />
+                <Link
+                  className="bg-surface hover:border-secondary inline-flex min-h-11 items-center rounded-md border px-4 font-semibold transition-colors"
+                  href={`/${locale}/attractions`}
+                >
+                  {t("browseAttractions")}
+                </Link>
+              </div>
+            }
+            description={t("emptyDescription")}
+            illustration
+            title={t("empty")}
+          />
+        </div>
       )}
     </section>
   );

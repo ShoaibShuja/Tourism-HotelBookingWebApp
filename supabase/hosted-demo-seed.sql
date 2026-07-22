@@ -10,7 +10,7 @@
 
 begin;
 
-set local app.demo_user_id = 'REPLACE_WITH_EXISTING_PROFILE_UUID';
+set local app.demo_user_id = '9b5a5773-a1f8-4b0e-abe5-60f8e9f33425';
 
 do $$
 begin
@@ -66,12 +66,13 @@ insert into public.hotels
 select v.slug, c.id, v.star_rating, v.base_price_afn, v.max_guests, v.latitude, v.longitude, true
 from (
   values
-    ('kabul-garden-residence-demo', 'kabul', 3.5::numeric, 5200, 4, 34.523600::numeric, 69.169900::numeric),
-    ('herat-old-city-guesthouse-demo', 'herat', 3.0::numeric, 3900, 3, 34.349300::numeric, 62.199300::numeric),
-    ('bamyan-valley-lodge-demo', 'bamyan', 3.0::numeric, 4600, 4, 34.821800::numeric, 67.825300::numeric),
-    ('mazar-courtyard-inn-demo', 'mazar-i-sharif', 3.0::numeric, 4100, 3, 36.706900::numeric, 67.110900::numeric)
-) as v(slug, city_slug, star_rating, base_price_afn, max_guests, latitude, longitude)
-join public.cities c on c.slug = v.city_slug
+    ('kabul-garden-residence-demo', 'kabul', 'kabul', 3.5::numeric, 5200, 4, 34.523600::numeric, 69.169900::numeric),
+    ('herat-old-city-guesthouse-demo', 'herat', 'herat', 3.0::numeric, 3900, 3, 34.349300::numeric, 62.199300::numeric),
+    ('bamyan-valley-lodge-demo', 'bamyan', 'bamyan', 3.0::numeric, 4600, 4, 34.821800::numeric, 67.825300::numeric),
+    ('mazar-courtyard-inn-demo', 'balkh', 'mazar-i-sharif', 3.0::numeric, 4100, 3, 36.706900::numeric, 67.110900::numeric)
+) as v(slug, province_slug, city_slug, star_rating, base_price_afn, max_guests, latitude, longitude)
+join public.provinces p on p.slug = v.province_slug
+join public.cities c on c.province_id = p.id and c.slug = v.city_slug
 on conflict (slug) do update set
   city_id = excluded.city_id, star_rating = excluded.star_rating,
   base_price_afn = excluded.base_price_afn, max_guests = excluded.max_guests,
@@ -116,14 +117,15 @@ insert into public.attractions (slug, city_id, latitude, longitude, is_active)
 select v.slug, c.id, v.latitude, v.longitude, true
 from (
   values
-    ('gardens-of-babur', 'kabul', 34.503500::numeric, 69.158200::numeric),
-    ('national-museum-of-afghanistan', 'kabul', 34.473900::numeric, 69.120800::numeric),
-    ('herat-citadel', 'herat', 34.348300::numeric, 62.199100::numeric),
-    ('herat-friday-mosque', 'herat', 34.347800::numeric, 62.204500::numeric),
-    ('bamyan-valley', 'bamyan', 34.822100::numeric, 67.826700::numeric),
-    ('blue-mosque-mazar-i-sharif', 'mazar-i-sharif', 36.706900::numeric, 67.110900::numeric)
-) as v(slug, city_slug, latitude, longitude)
-join public.cities c on c.slug = v.city_slug
+    ('gardens-of-babur', 'kabul', 'kabul', 34.503500::numeric, 69.158200::numeric),
+    ('national-museum-of-afghanistan', 'kabul', 'kabul', 34.473900::numeric, 69.120800::numeric),
+    ('herat-citadel', 'herat', 'herat', 34.348300::numeric, 62.199100::numeric),
+    ('herat-friday-mosque', 'herat', 'herat', 34.347800::numeric, 62.204500::numeric),
+    ('bamyan-valley', 'bamyan', 'bamyan', 34.822100::numeric, 67.826700::numeric),
+    ('blue-mosque-mazar-i-sharif', 'balkh', 'mazar-i-sharif', 36.706900::numeric, 67.110900::numeric)
+) as v(slug, province_slug, city_slug, latitude, longitude)
+join public.provinces p on p.slug = v.province_slug
+join public.cities c on c.province_id = p.id and c.slug = v.city_slug
 on conflict (slug) do update set
   city_id = excluded.city_id, latitude = excluded.latitude, longitude = excluded.longitude, is_active = true;
 
@@ -181,11 +183,11 @@ begin
 
   insert into public.bookings (
     id, hotel_id, user_id, guest_name, contact_email, contact_phone, guest_count,
-    check_in, check_out, status, confirmed_at, confirmed_by, request_token
+    check_in, check_out, status, confirmed_at, confirmed_by, request_token, created_at
   )
   select completed_booking_id, id, demo_user_id, 'Demo Traveler', 'demo.traveler@example.com',
     '+93 700 000 000', 2, current_date + 4, current_date + 6, 'confirmed', timezone('utc', now()), demo_user_id,
-    '11111111-1111-4111-8111-111111111112'
+    '11111111-1111-4111-8111-111111111112', timezone('utc', now()) - interval '50 days'
   from public.hotels where slug = 'kabul-garden-residence-demo'
   on conflict (id) do nothing;
 
@@ -198,32 +200,32 @@ begin
 
   insert into public.bookings (
     id, hotel_id, user_id, guest_name, contact_email, contact_phone, guest_count,
-    check_in, check_out, status, confirmed_at, confirmed_by, request_token
+    check_in, check_out, status, confirmed_at, confirmed_by, request_token, created_at
   )
   select confirmed_booking_id, id, demo_user_id, 'Demo Traveler', 'demo.traveler@example.com',
     '+93 700 000 000', 2, current_date + 24, current_date + 27, 'confirmed', timezone('utc', now()), demo_user_id,
-    '22222222-2222-4222-8222-222222222223'
+    '22222222-2222-4222-8222-222222222223', timezone('utc', now()) - interval '30 minutes'
   from public.hotels where slug = 'herat-old-city-guesthouse-demo'
   on conflict (id) do nothing;
 
   insert into public.bookings (
     id, hotel_id, user_id, guest_name, contact_email, contact_phone, guest_count,
-    check_in, check_out, status, request_token
+    check_in, check_out, status, request_token, created_at
   )
   select pending_booking_id, id, demo_user_id, 'Demo Traveler', 'demo.traveler@example.com',
     '+93 700 000 000', 3, current_date + 60, current_date + 63, 'pending',
-    '33333333-3333-4333-8333-333333333334'
+    '33333333-3333-4333-8333-333333333334', timezone('utc', now()) - interval '20 minutes'
   from public.hotels where slug = 'bamyan-valley-lodge-demo'
   on conflict (id) do nothing;
 
   insert into public.bookings (
     id, hotel_id, user_id, guest_name, contact_email, contact_phone, guest_count,
-    check_in, check_out, status, rejection_reason, rejected_at, rejected_by, request_token
+    check_in, check_out, status, rejection_reason, rejected_at, rejected_by, request_token, created_at
   )
   select rejected_booking_id, id, demo_user_id, 'Demo Traveler', 'demo.traveler@example.com',
     '+93 700 000 000', 2, current_date + 34, current_date + 36, 'rejected',
     'Demo record: requested dates are unavailable. Please choose another date.', timezone('utc', now()), demo_user_id,
-    '44444444-4444-4444-8444-444444444445'
+    '44444444-4444-4444-8444-444444444445', timezone('utc', now()) - interval '10 minutes'
   from public.hotels where slug = 'mazar-courtyard-inn-demo'
   on conflict (id) do nothing;
 
@@ -237,12 +239,12 @@ begin
   insert into public.favorites (id, user_id, hotel_id)
   select '66666666-6666-4666-8666-666666666666', demo_user_id, id
   from public.hotels where slug = 'herat-old-city-guesthouse-demo'
-  on conflict (id) do nothing;
+  on conflict (user_id, hotel_id) where hotel_id is not null do nothing;
 
   insert into public.favorites (id, user_id, attraction_id)
   select '77777777-7777-4777-8777-777777777777', demo_user_id, id
   from public.attractions where slug = 'bamyan-valley'
-  on conflict (id) do nothing;
+  on conflict (user_id, attraction_id) where attraction_id is not null do nothing;
 
   insert into public.contact_inquiries (id, user_id, sender_name, sender_email, message, status, admin_note)
   values

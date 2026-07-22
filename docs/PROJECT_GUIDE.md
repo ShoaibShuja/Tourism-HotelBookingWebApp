@@ -73,7 +73,9 @@ Migrations are applied in filename order. Do not rename applied migration timest
 
 ### Load hosted demo data
 
-For a populated demo environment, use `supabase/hosted-demo-seed.sql` in the Supabase SQL Editor after all migrations are applied. First create a test Auth user, copy its `public.profiles.id`, and replace the script placeholder. The script preserves Auth users and roles, seeds the catalog, valid map coordinates for every demo hotel and attraction, availability, all booking states, favorites, a completed-stay review, inquiries, and non-deliverable notification history. It cannot upload private Storage objects; upload licensed images through the administrator interface after seeding. Its cities and heritage entries are real, while accommodation, price, availability, contact, and review records are explicitly demo data and must not be treated as live inventory.
+For a populated demo environment, use `supabase/hosted-demo-seed.sql` in the Supabase SQL Editor after all migrations are applied. First create a test Auth user, copy its `public.profiles.id`, and replace the script placeholder. The script preserves Auth users and roles, seeds the catalog, valid map coordinates for every demo hotel and attraction, availability, all booking states, favorites, a completed-stay review, inquiries, and non-deliverable notification history. Seeded booking creation times are deliberately older than the five-minute production throttle window so all four workflow states can be loaded in one transaction. The script is safe to rerun when the selected user already has its seeded favorites. It cannot upload private Storage objects; upload licensed images through the administrator interface after seeding. Its cities and heritage entries are real, while accommodation, price, availability, contact, and review records are explicitly demo data and must not be treated as live inventory.
+
+For a fuller catalog, run `supabase/hosted-expanded-demo-seed.sql` independently or after the base seed. Replace the one `REPLACE_WITH_EXISTING_PROFILE_UUID` value in its `SET` statement, even when both scripts use the same test user. Do not paste instructions or Markdown fences into the SQL Editor. The expanded seed adds five fictional accommodations and seven real attractions across Kandahar, Nangarhar, Ghazni, Helmand, Samangan, Bamyan, Ghor, Balkh, Herat, and Kabul. It also adds all booking states, two completed-stay reviews, favorites, inquiries, availability blocks, and non-deliverable notification history. Catalog inserts are rerunnable; fixed operational records are inserted once. Map coordinates are approximate discovery points and must not be used for navigation. Dari and Pashto seed copy requires native-speaker review before production use.
 
 ### Create the single administrator safely
 
@@ -86,11 +88,11 @@ For the first administrator, `granted_by` may be `NULL`. Later grants should rec
 
 ## 6. Storage, maps, and email
 
-| Area   | Production expectation                                                                                                                                                                                                               |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Images | Migrations create private `hotel-images` and `attraction-images` buckets. Only administrators can upload; storage accepts JPEG, PNG, or WebP up to 8 MB and approved paths. Do not make buckets public.                              |
-| Maps   | MapLibre loads OpenFreeMap Positron only after a visitor activates a map. No account or API key is required. Attribution must remain visible. Add verified latitude/longitude through the administrator coordinate picker or fields. |
-| Email  | Verify the sender domain in Resend, configure its DNS records, and use a sender on that verified domain. Set Edge Function secrets in Supabase.                                                                                      |
+| Area   | Production expectation                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Images | Migrations create private `hotel-images` and `attraction-images` buckets. Only administrators can upload; storage accepts JPEG, PNG, or WebP up to 8 MB and approved paths. Do not make buckets public. Listing cards, bookings, and saved places use signed cover URLs with resilient fallbacks. The local homepage/illustration assets and their provenance are documented in `public/images/LICENSES.md`. |
+| Maps   | MapLibre loads OpenFreeMap Positron only after a visitor activates a map. No account or API key is required. Attribution must remain visible. Add verified latitude/longitude through the administrator coordinate picker or fields.                                                                                                                                                                         |
+| Email  | Verify the sender domain in Resend, configure its DNS records, and use a sender on that verified domain. Set Edge Function secrets in Supabase.                                                                                                                                                                                                                                                              |
 
 To deploy notifications: install/log in to the Supabase CLI, set the five Edge Function secrets in the dashboard or with a gitignored env file, then run `supabase functions deploy dispatch-notifications`. `supabase/config.toml` deliberately disables gateway JWT validation for this function because its handler requires `Authorization: Bearer <NOTIFICATION_CRON_SECRET>` instead. Configure one trusted scheduler to call the function on a regular interval with that exact header. Do not expose the URL or secret in client code.
 
@@ -111,6 +113,8 @@ Before diagnosing a repeated build error, confirm the deployment log's commit ma
 
 Before approving `release/v1.0.0`, use Node 22 and run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm test:e2e`, and `pnpm build`. Review the three locales on mobile and desktop, including both RTL locales. Activate a hotel and attraction map, verify attribution and fallback behavior, and test the administrator coordinate picker. Confirm the migration dry run, private storage policy behavior, auth callback URLs, Preview deployment, email delivery, backup/restore, and trusted notification scheduler.
 
+On a workstation without Playwright's bundled Chromium, set the temporary test-only `PLAYWRIGHT_EXECUTABLE_PATH` to an installed Chrome or Chromium executable. CI should continue using Playwright-managed browsers.
+
 Create the first administrator only in the production SQL Editor for an existing Auth user, as described in section 5. Never grant the administrator role from browser code or expose a service-role key. Phone OTP is an accepted deferred capability until its provider acceptance checklist is complete; leave `NEXT_PUBLIC_PHONE_AUTH_ENABLED=false` until then.
 
 ## 9. Daily operation
@@ -125,15 +129,20 @@ Open `/{locale}/admin`. Add a hotel or attraction as a draft, complete English/D
 
 ### Brand and content changes
 
-| Change                             | File or place                                                                                       |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Brand name/navigation/footer words | `messages/*.json` under `Navigation` and `Footer`.                                                  |
-| Logo                               | `src/components/layout/site-navigation.tsx`; add a licensed asset under `public/` if needed.        |
-| Forest Green and Cream             | Semantic tokens at the top of `src/app/globals.css`; change tokens, not scattered component colors. |
-| Interface text/translations        | Matching keys in all `messages/*.json` files; retain `fa`/`ps` RTL support.                         |
-| Contact form behavior              | `src/app/[locale]/(public)/contact/page.tsx` and `src/components/trust/contact-form.tsx`.           |
-| Map provider                       | `src/components/discovery/map-embed.tsx` and `next.config.ts`.                                      |
-| Email sender/alerts                | Supabase Edge Function secrets, `supabase/functions/dispatch-notifications/index.ts`, and Resend.   |
+| Change                             | File or place                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Brand name/navigation/footer words | `messages/*.json` under `Navigation` and `Footer`.                                                     |
+| Logo                               | `src/components/layout/site-navigation.tsx`; add a licensed asset under `public/` if needed.           |
+| Homepage hero/illustrations        | `public/images/`; record source, license, and attribution requirements in `public/images/LICENSES.md`. |
+| Brand and status colors            | Semantic tokens at the top of `src/app/globals.css`; change tokens, not scattered component colors.    |
+| Interface text/translations        | Matching keys in all `messages/*.json` files; retain `fa`/`ps` RTL support.                            |
+| Contact form behavior              | `src/app/[locale]/(public)/contact/page.tsx` and `src/components/trust/contact-form.tsx`.              |
+
+The homepage travel portal keeps its interaction isolated in `src/components/home/hero-journey-artifact.tsx`. Preserve the static optimized image, attraction link, keyboard focus treatment, touch behavior, and reduced-motion fallback when changing it; do not replace it with a heavy 3D runtime for a decorative effect.
+
+Light and dark palettes are paired semantic-token sets in `src/app/globals.css`. The pre-hydration script in the locale layout prevents a wrong-theme flash, and `src/components/layout/theme-toggle.tsx` persists an explicit visitor choice in local storage plus a same-site cookie. With no explicit choice, the operating-system preference is used. When adding a surface or state, use an existing semantic token and verify contrast in both themes; do not add page-specific dark-mode colors.
+| Map provider | `src/components/discovery/map-embed.tsx` and `next.config.ts`. |
+| Email sender/alerts | Supabase Edge Function secrets, `supabase/functions/dispatch-notifications/index.ts`, and Resend. |
 
 ## 10. Recovery and maintenance
 

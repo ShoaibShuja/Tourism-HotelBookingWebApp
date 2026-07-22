@@ -1,63 +1,66 @@
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { MapPin, Star } from "lucide-react";
+import { ResilientImage } from "@/components/ui/resilient-image";
 import type { AppLocale } from "@/i18n/routing";
 import type { CatalogCard } from "@/lib/catalog/types";
 import { formatAfn, formatNumber } from "@/lib/format";
-import { VisualMedia } from "@/components/ui/visual-media";
-import Image from "next/image";
 
 export function ListingCard({
   listing,
   locale,
   labels,
+  headingLevel = 2,
 }: {
   listing: CatalogCard;
   locale: AppLocale;
   labels: { from: string; perNight: string; reviews: string; noReviews: string };
+  headingLevel?: 2 | 3;
 }) {
   const isHotel = listing.kind === "hotel";
+  const Heading = headingLevel === 3 ? "h3" : "h2";
+
   return (
-    <article className="bg-surface hover:border-accent group relative overflow-hidden rounded-lg border transition-colors">
-      {listing.image?.url ? (
-        <div className="relative aspect-[4/3]">
-          <Image
-            alt={listing.image.alt}
-            className="object-cover"
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-            src={listing.image.url}
-          />
-        </div>
-      ) : (
-        <VisualMedia alt={listing.title} className="aspect-[4/3]" />
-      )}
-      <div className="grid gap-3 p-4 sm:p-5">
+    <article className="bg-surface hover:border-accent group relative flex h-full flex-col overflow-hidden rounded-xl border transition-colors">
+      <div
+        className={`relative overflow-hidden ${isHotel ? "aspect-[4/3]" : "aspect-[3/2]"}`}
+      >
+        <ResilientImage
+          alt={listing.image?.alt ?? ""}
+          className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          fallbackTone={isHotel ? "green" : "sky"}
+          key={listing.image?.url ?? "fallback"}
+          sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1279px) 50vw, 33vw"
+          src={listing.image?.url}
+        />
+      </div>
+      <div className="grid flex-1 gap-3 p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <p className="text-muted-foreground text-sm">
               <MapPin aria-hidden="true" className="me-1 inline size-4" />
               {listing.location.city}, {listing.location.province}
             </p>
-            <h2 className="mt-1 text-xl font-semibold tracking-tight">
+            <Heading className="mt-1 text-xl font-semibold tracking-tight">
               <Link
-                className="after:absolute after:inset-0"
+                className="hover:text-primary transition-colors after:absolute after:inset-0"
                 href={`/${locale}/${isHotel ? "hotels" : "attractions"}/${listing.slug}`}
               >
                 {listing.title}
               </Link>
-            </h2>
+            </Heading>
           </div>
           {listing.averageRating !== null ? (
             <span
               aria-label={`${formatNumber(listing.averageRating, locale)} ${labels.reviews}`}
               className="bg-surface-muted shrink-0 rounded-sm px-2 py-1 text-sm font-medium"
             >
-              ★ {formatNumber(listing.averageRating, locale)}
+              <Star aria-hidden="true" className="me-1 inline size-3.5 fill-current" />
+              {formatNumber(listing.averageRating, locale)}
             </span>
           ) : null}
         </div>
         <p className="text-muted-foreground text-sm">{listing.summary}</p>
-        <div className="flex items-end justify-between gap-3 border-t pt-3 text-sm">
+        <div className="mt-auto flex items-end justify-between gap-3 border-t pt-3 text-sm">
           <span>{listing.category}</span>
           {listing.priceFrom !== null ? (
             <span className="text-primary text-end font-semibold">
