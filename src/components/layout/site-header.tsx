@@ -10,6 +10,8 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
       labels={{
         label: t("label"),
         brand: t("brand"),
+        brandShort: t("brandShort"),
+        brandTagline: t("brandTagline"),
         hotels: t("hotels"),
         attractions: t("attractions"),
         contact: t("contact"),

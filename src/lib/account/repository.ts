@@ -2,6 +2,7 @@ import "server-only";
 
 import type { AppLocale } from "@/i18n/routing";
 import type { CatalogImage, CatalogKind } from "@/lib/catalog/types";
+import { getListingFallbackCover } from "@/lib/catalog/fallback-images";
 import { signListingCovers } from "@/lib/catalog/signed-images";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -141,12 +142,20 @@ export async function getSavedPlaces(
     if (favorite.hotel_id) {
       const hotel = hotelById.get(favorite.hotel_id);
       if (hotel) {
+        const managedCover = hotelCoverById.get(hotel.id);
         savedPlaces.push({
           id: hotel.id,
           kind: "hotel",
           slug: hotel.slug,
           title: hotelTitleById.get(hotel.id) ?? null,
-          image: hotelCoverById.get(hotel.id) ?? null,
+          image: managedCover?.url
+            ? managedCover
+            : getListingFallbackCover(
+                "hotel",
+                hotel.slug,
+                hotelTitleById.get(hotel.id) ?? null,
+                locale,
+              ),
         });
       }
       continue;
@@ -155,12 +164,20 @@ export async function getSavedPlaces(
     if (favorite.attraction_id) {
       const attraction = attractionById.get(favorite.attraction_id);
       if (attraction) {
+        const managedCover = attractionCoverById.get(attraction.id);
         savedPlaces.push({
           id: attraction.id,
           kind: "attraction",
           slug: attraction.slug,
           title: attractionTitleById.get(attraction.id) ?? null,
-          image: attractionCoverById.get(attraction.id) ?? null,
+          image: managedCover?.url
+            ? managedCover
+            : getListingFallbackCover(
+                "attraction",
+                attraction.slug,
+                attractionTitleById.get(attraction.id) ?? null,
+                locale,
+              ),
         });
       }
     }

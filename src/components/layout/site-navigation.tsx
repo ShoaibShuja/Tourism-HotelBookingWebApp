@@ -4,8 +4,9 @@ import Link from "next/link";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import type { AppLocale } from "@/i18n/routing";
+import { Brand } from "@/components/layout/brand";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import type { AppLocale } from "@/i18n/routing";
 
 const localeNames: Record<AppLocale, string> = { en: "English", fa: "دری", ps: "پښتو" };
 
@@ -36,9 +37,14 @@ export function SiteNavigation({
         aria-label={labels.label}
         className="shell flex min-h-16 items-center justify-between gap-3"
       >
-        <Link className="text-primary font-semibold tracking-tight" href={`/${locale}`}>
-          {labels.brand}
-        </Link>
+        <Brand
+          label={labels.brand}
+          locale={locale}
+          name={labels.brandShort}
+          preload
+          showTagline
+          tagline={labels.brandTagline}
+        />
         <div className="hidden items-center gap-1 md:flex">
           {links.map(([segment, label]) => (
             <Link

@@ -1,7 +1,9 @@
 {
   "Navigation": {
     "label": "ناوبری اصلی",
-    "brand": "گردشگری افغانستان",
+    "brand": "گردشگری و رزرو هتل خواص",
+    "brandShort": "خواص",
+    "brandTagline": "گردشگری و رزرو هتل",
     "hotels": "هتل‌ها",
     "attractions": "دیدنی‌ها",
     "contact": "تماس",

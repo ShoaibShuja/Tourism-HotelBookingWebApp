@@ -12,6 +12,8 @@
 - Added a separate expanded hosted demo seed with five more fictional accommodations, seven more real Afghan attractions, broader province coverage, and additional localized workflow history.
 - Added explicit interactive-map coordinate coverage and a post-seed coordinate check to the hosted SQL Editor demo seed.
 - Added on-demand MapLibre maps backed by the free OpenFreeMap Positron style, with localized controls, visible attribution, resilient failure states, and an administrator coordinate picker.
+- Added matched and deterministic local listing photographs for image-less catalog cards, detail galleries, saved places, and booking history across all three locales while preserving administrator-managed images as the priority.
+- Rebranded the product as Khawas Tourism and Hotel Booking with an original optimized arch-and-mountain logo, localized header/footer wordmarks, localized metadata titles, and matching browser icons.
 
 ### Fixed
 
