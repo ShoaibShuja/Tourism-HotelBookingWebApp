@@ -2,8 +2,8 @@
 
 - Last updated: 2026-07-22
 - Current phase: Version 1.0 post-merge validation and deployment preparation
-- Current branch: `codex/feature/home-dashboard-ui`
-- Latest relevant changes: site-wide persisted dark mode; interactive 3D homepage travel portal; homepage and traveler-dashboard visual refresh; hosted demo seed compatibility fixes; interactive MapLibre/OpenFreeMap implementation; `aaade2e` RLS administrator-helper permission fix; PR #12 merged `release/v1.0.0`
+- Current branch: `main`
+- Latest relevant changes: PR #14 merged `codex/feature/home-dashboard-ui` into `main` at `4279831`; site-wide persisted dark mode; interactive 3D homepage travel portal; homepage and traveler-dashboard visual refresh; expanded hosted demo seed; interactive MapLibre/OpenFreeMap implementation; PR #12 merged `release/v1.0.0`
 
 ## Delivered capabilities
 
@@ -27,7 +27,7 @@
 
 ## Validation status
 
-- Production anonymous catalog reads reproduced `42501: permission denied for function is_administrator`; migration `20260717000800` restores only the helper execute privilege required by RLS and keeps the private schema inaccessible.
+- Production anonymous catalog reads previously reproduced `42501: permission denied for function is_administrator`; migration `20260717000800` restores only the helper execute privilege required by RLS and keeps the private schema inaccessible. The configured hosted project now returns expanded active listings to anonymous API reads; retain a migration-status check in the final release checklist.
 - Source audit confirmed ordered migrations, private image buckets, callback route `/auth/callback`, OpenStreetMap CSP allowance, and generated robots/sitemap routes.
 - Restored the Supabase database contract's required `Relationships` shape so the locked client no longer infers queried table rows as `never` during the Vercel build typecheck.
 - The Next.js TypeScript project excludes the separately validated Deno Edge Function.
@@ -45,8 +45,8 @@
 - Current workstation has Node.js 24, pnpm 11, and no Supabase CLI. Dependencies required manual cache recovery because pnpm's Next.js download timed out; Node 22 plus a normal frozen install and Vercel's Turbopack deployment are still required for final release evidence.
 - Phone OTP is hidden by default and requires explicit production configuration after provider acceptance testing.
 - OpenFreeMap is a free external best-effort dependency without an SLA. Map outages do not block listing content or administrator coordinate entry; Dari/Pashto map labels use a locally served RTL shaping asset prepared before development and production builds.
-- Release PR #12 was merged to `main`; no tag was created because the required Node 22, Supabase, browser, and production validation evidence is still missing.
-- Vercel reached successful compilation for commit `e4fdc7d` but failed its TypeScript phase on a dynamic administrator image table/foreign-key pair. The local fix and later deployment corrections have not yet been observed in a successful Vercel build. No production migration, DNS, Resend, or scheduler setup was performed in this thread.
+- Release PR #12 and homepage/dashboard PR #14 were merged to `main`; no release tag was created because the required Node 22, Supabase, browser, and production validation evidence is still incomplete.
+- The configured Vercel deployment renders the expanded seeded catalog on live hotel and attraction pages. A successful deployment log for the final `main` commit, production migration confirmation, DNS, Resend, and scheduler setup are still required for release evidence.
 
 ## Remaining owner actions
 
@@ -56,4 +56,4 @@
 
 ## Next step
 
-Apply migration `20260717000800` to production, verify anonymous hotel and attraction reads no longer return `42501`, then check `/en`, `/robots.txt`, and `/sitemap.xml` before continuing the release checklist.
+Complete the final release validation: confirm `20260717000800` is applied to the production project, verify anonymous reads and `/en`, `/robots.txt`, and `/sitemap.xml` against the production deployment, then capture a successful Vercel deployment for the final `main` commit.
