@@ -105,7 +105,7 @@ OpenFreeMap is a free external service without an SLA. A map outage must not blo
 1. Import the Git repository into Vercel. Framework: Next.js; install command: `pnpm install --frozen-lockfile`; build command: `pnpm build`.
 2. Set the two public Supabase variables for Preview and Production. Optionally set `NEXT_PUBLIC_MAP_STYLE_URL`; otherwise OpenFreeMap Positron is used. Enable Vercel's system environment variables, then create a Preview deployment. A custom domain is not required.
 3. In Vercel Domains, add the final domain and create the DNS record Vercel displays. Keep the Vercel-provided HTTPS certificate active; do not point users to plain HTTP.
-4. Set the Vercel production branch to `main`. Merge only reviewed changes, then check `/en`, `/en/hotels`, sign-in, password reset, `/robots.txt`, and `/sitemap.xml`.
+4. Set the Vercel production branch to `main`. Merge only reviewed changes, then check `/en`, `/en/hotels`, sign-in, navigation sign-out, password reset, `/robots.txt`, and `/sitemap.xml`.
 
 Vercel supplies `VERCEL_PROJECT_PRODUCTION_URL`, using a `vercel.app` domain when no custom domain exists. After adding a custom domain, set `NEXT_PUBLIC_SITE_URL` to that final HTTPS origin. Supabase callbacks use the current browser origin, so every production and permitted preview callback URL must be allowed in Supabase.
 
@@ -113,7 +113,7 @@ Before diagnosing a repeated build error, confirm the deployment log's commit ma
 
 ## 8. Release checklist
 
-Before approving `release/v1.0.0`, use Node 22 and run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm test:e2e`, and `pnpm build`. Review the three locales on mobile and desktop, including both RTL locales. Activate a hotel and attraction map, verify attribution and fallback behavior, and test the administrator coordinate picker. Confirm the migration dry run, private storage policy behavior, auth callback URLs, Preview deployment, email delivery, backup/restore, and trusted notification scheduler.
+Before approving `release/v1.0.0`, use Node 22 and run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm test:e2e`, and `pnpm build`. Review the three locales on mobile and desktop, including both RTL locales. Verify that anonymous navigation shows Sign in, authenticated navigation shows Sign out, and signing out returns to the localized home with Sign in restored. Activate a hotel and attraction map, verify attribution and fallback behavior, and test the administrator coordinate picker. Confirm the migration dry run, private storage policy behavior, auth callback URLs, Preview deployment, email delivery, backup/restore, and trusted notification scheduler.
 
 On a workstation without Playwright's bundled Chromium, set the temporary test-only `PLAYWRIGHT_EXECUTABLE_PATH` to an installed Chrome or Chromium executable. CI should continue using Playwright-managed browsers.
 
@@ -123,7 +123,7 @@ Create the first administrator only in the production SQL Editor for an existing
 
 ### Travelers
 
-Choose a language, search hotels or attractions, open a detail page, choose valid dates, sign in, and request a stay. A request is not a payment or confirmation. Travelers can see status under Account, save favorites, review completed stays, and use Contact for questions.
+Choose a language, search hotels or attractions, open a detail page, choose valid dates, sign in, and request a stay. A request is not a payment or confirmation. Travelers can see status under Account, save favorites, review completed stays, and use Contact for questions. The global navigation validates the Supabase session on the server: anonymous visitors see Sign in, while authenticated visitors see a localized Sign out form on desktop and mobile. A successful sign-out clears the Auth session and returns to the localized home; failures remain on the current page with an accessible localized error.
 
 ### Administrator
 

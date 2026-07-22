@@ -5,15 +5,18 @@ import { Menu, X, ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Brand } from "@/components/layout/brand";
+import { NavigationAuthAction } from "@/components/layout/navigation-auth-action";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import type { AppLocale } from "@/i18n/routing";
 
 const localeNames: Record<AppLocale, string> = { en: "English", fa: "دری", ps: "پښتو" };
 
 export function SiteNavigation({
+  authenticated,
   locale,
   labels,
 }: {
+  authenticated: boolean;
   locale: AppLocale;
   labels: Record<string, string>;
 }) {
@@ -61,12 +64,17 @@ export function SiteNavigation({
             label={labels.locale}
             routeForLocale={routeForLocale}
           />
-          <Link
-            className="bg-primary text-primary-foreground hover:bg-primary-hover rounded-md px-4 py-2 text-sm font-semibold"
-            href={`/${locale}/auth/sign-in`}
-          >
-            {labels.signIn}
-          </Link>
+          <NavigationAuthAction
+            authenticated={authenticated}
+            labels={{
+              signIn: labels.signIn,
+              signOut: labels.signOut,
+              signingOut: labels.signingOut,
+              signOutFailed: labels.signOutFailed,
+            }}
+            locale={locale}
+            variant="desktop"
+          />
         </div>
         <button
           aria-controls="mobile-navigation"
@@ -107,13 +115,18 @@ export function SiteNavigation({
             <div className="mt-2 border-t pt-3">
               <ThemeToggle labels={themeLabels} showLabel />
             </div>
-            <Link
-              className="bg-primary text-primary-foreground mt-2 rounded-md px-4 py-3 text-center font-semibold"
-              href={`/${locale}/auth/sign-in`}
-              onClick={() => setOpen(false)}
-            >
-              {labels.signIn}
-            </Link>
+            <NavigationAuthAction
+              authenticated={authenticated}
+              labels={{
+                signIn: labels.signIn,
+                signOut: labels.signOut,
+                signingOut: labels.signingOut,
+                signOutFailed: labels.signOutFailed,
+              }}
+              locale={locale}
+              onSubmit={() => setOpen(false)}
+              variant="mobile"
+            />
           </div>
         </div>
       ) : null}

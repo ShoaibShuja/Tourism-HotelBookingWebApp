@@ -22,5 +22,17 @@ test.describe("traveler dashboard", () => {
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(hasHorizontalOverflow).toBe(false);
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page
+      .locator("#mobile-navigation")
+      .getByRole("button", { name: "Sign out" })
+      .click();
+    await expect(page).toHaveURL(/\/en$/);
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(
+      page.locator("#mobile-navigation").getByRole("link", { name: "Sign in" }),
+    ).toBeVisible();
   });
 });

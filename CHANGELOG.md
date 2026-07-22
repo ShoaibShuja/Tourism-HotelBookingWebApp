@@ -17,6 +17,7 @@
 
 ### Fixed
 
+- Replaced the always-visible navigation sign-in link with session-aware localized sign-in/sign-out controls, including working Supabase sign-out, pending feedback, and an accessible failure state on desktop and mobile.
 - Fixed the hosted demo seed's booking-rate-limit failure, province-scoped city resolution, and favorite rerun conflicts in populated Supabase projects.
 - Fixed the expanded hosted seed's profile placeholder instructions so only the executable value matches the replacement token.
 - Fixed local development startup by pinning Turbopack's workspace root and using Next.js Webpack mode for this workstation's linked Next package.
