@@ -6,6 +6,10 @@ import { refreshSupabaseSession } from "@/lib/supabase/proxy";
 const intlMiddleware = createMiddleware(routing);
 
 export default async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/dashboard") {
+    return NextResponse.redirect(new URL("/en/admin", request.url));
+  }
+
   const response = intlMiddleware(request);
   const user = await refreshSupabaseSession(request, response);
   const match = request.nextUrl.pathname.match(/^\/(en|fa|ps)\/(account|admin)(?:\/|$)/);

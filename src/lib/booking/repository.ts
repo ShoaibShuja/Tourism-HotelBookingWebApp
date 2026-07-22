@@ -1,6 +1,8 @@
 import "server-only";
 
 import type { AppLocale } from "@/i18n/routing";
+import type { CatalogImage } from "@/lib/catalog/types";
+import { signListingCovers } from "@/lib/catalog/signed-images";
 import type { BookingStatus, Database } from "@/lib/supabase/database.types";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -16,7 +18,14 @@ export type TravelerBooking = Pick<
   | "status"
   | "rejection_reason"
   | "created_at"
-> & { hotel: { slug: string; title: string; city: string } | null };
+> & {
+  hotel: {
+    slug: string;
+    title: string;
+    city: string;
+    image: CatalogImage | null;
+  } | null;
+};
 
 export async function getTravelerBookings(
   supabase: Supabase,
@@ -44,14 +53,32 @@ export async function getTravelerBookings(
   if (hotelsResult.error || translationsResult.error)
     throw hotelsResult.error ?? translationsResult.error;
   const cityIds = [...new Set(hotelsResult.data.map((hotel) => hotel.city_id))];
-  const { data: cities, error: citiesError } = cityIds.length
-    ? await supabase
-        .from("cities")
-        .select("id, name_en, name_fa, name_ps")
-        .in("id", cityIds)
-    : { data: [], error: null };
-  if (citiesError) throw citiesError;
-  const cityById = new Map(cities.map((city) => [city.id, city[`name_${locale}`]]));
+  const [citiesResult, imagesResult] = await Promise.all([
+    cityIds.length
+      ? supabase.from("cities").select("id, name_en, name_fa, name_ps").in("id", cityIds)
+      : Promise.resolve({ data: [], error: null }),
+    supabase
+      .from("hotel_images")
+      .select("hotel_id, storage_path, alt_en, alt_fa, alt_ps, is_cover, display_order")
+      .in("hotel_id", hotelIds)
+      .order("is_cover", { ascending: false })
+      .order("display_order"),
+  ]);
+  if (citiesResult.error || imagesResult.error)
+    throw citiesResult.error ?? imagesResult.error;
+
+  const coverByHotelId = await signListingCovers(
+    supabase,
+    "hotel-images",
+    imagesResult.data.map(({ hotel_id, ...image }) => ({
+      ...image,
+      listingId: hotel_id,
+    })),
+    locale,
+  );
+  const cityById = new Map(
+    citiesResult.data.map((city) => [city.id, city[`name_${locale}`]]),
+  );
   const titleByHotelId = new Map(
     translationsResult.data.map((translation) => [
       translation.hotel_id,
@@ -67,7 +94,12 @@ export async function getTravelerBookings(
       status: booking.status as BookingStatus,
       hotel:
         hotel && title
-          ? { slug: hotel.slug, title, city: cityById.get(hotel.city_id) ?? "" }
+          ? {
+              slug: hotel.slug,
+              title,
+              city: cityById.get(hotel.city_id) ?? "",
+              image: coverByHotelId.get(hotel.id) ?? null,
+            }
           : null,
     };
   });

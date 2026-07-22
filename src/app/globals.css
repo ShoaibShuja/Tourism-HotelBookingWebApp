@@ -10,6 +10,17 @@
   --primary-hover: #102a20;
   --primary-foreground: #fcfbf6;
   --accent: #337555;
+  --secondary: #2d7f78;
+  --secondary-soft: #e7f2f0;
+  --secondary-foreground: #205d58;
+  --cultural: #a6543d;
+  --cultural-soft: #f8ebe7;
+  --cultural-foreground: #7c3829;
+  --featured: #c68a2b;
+  --featured-soft: #fff3d8;
+  --featured-foreground: #68420c;
+  --lapis: #315b7c;
+  --sand: #e8dfc9;
   --muted: #e9e0cb;
   --muted-foreground: #536158;
   --border: #d6d8ce;
@@ -17,7 +28,62 @@
   --success: #176b4a;
   --warning: #8a5816;
   --destructive: #a52a2a;
+  --on-image: #fcfbf6;
+  --status-pending-background: #fff3d8;
+  --status-pending-foreground: #70440f;
+  --status-pending-border: #d9b36c;
+  --status-confirmed-background: #e8f3ed;
+  --status-confirmed-foreground: #155b3f;
+  --status-confirmed-border: #91b8a4;
+  --status-rejected-background: #f8ebe7;
+  --status-rejected-foreground: #842f25;
+  --status-rejected-border: #d5a095;
+  --status-completed-background: #e9f0f5;
+  --status-completed-foreground: #274f6d;
+  --status-completed-border: #9ab1c2;
   --radius: 0.625rem;
+}
+
+:root[data-theme="dark"] {
+  --background: #081511;
+  --foreground: #f5f2e8;
+  --surface: #10231d;
+  --surface-muted: #142d25;
+  --primary: #63d6a6;
+  --primary-hover: #8be3be;
+  --primary-foreground: #062017;
+  --accent: #43b581;
+  --secondary: #4fd1c5;
+  --secondary-soft: #123a38;
+  --secondary-foreground: #9af0e8;
+  --cultural: #e47c5f;
+  --cultural-soft: #3c211d;
+  --cultural-foreground: #ffb09a;
+  --featured: #f5b84b;
+  --featured-soft: #392b12;
+  --featured-foreground: #ffdb91;
+  --lapis: #74aee0;
+  --sand: #3b3a30;
+  --muted: #243b33;
+  --muted-foreground: #aebdb6;
+  --border: #365049;
+  --ring: #72e0b7;
+  --success: #6dd6a8;
+  --warning: #f2b95b;
+  --destructive: #ff8178;
+  --on-image: #f5f2e8;
+  --status-pending-background: #382a12;
+  --status-pending-foreground: #ffd27c;
+  --status-pending-border: #8e692a;
+  --status-confirmed-background: #123426;
+  --status-confirmed-foreground: #91e5bb;
+  --status-confirmed-border: #347d5e;
+  --status-rejected-background: #3b201d;
+  --status-rejected-foreground: #ffaaa0;
+  --status-rejected-border: #98544c;
+  --status-completed-background: #172f42;
+  --status-completed-foreground: #a6d6ff;
+  --status-completed-border: #49789e;
 }
 
 @theme inline {
@@ -29,6 +95,17 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
+  --color-secondary: var(--secondary);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-cultural: var(--cultural);
+  --color-cultural-soft: var(--cultural-soft);
+  --color-cultural-foreground: var(--cultural-foreground);
+  --color-featured: var(--featured);
+  --color-featured-soft: var(--featured-soft);
+  --color-featured-foreground: var(--featured-foreground);
+  --color-lapis: var(--lapis);
+  --color-sand: var(--sand);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -36,6 +113,18 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
+  --color-status-pending-background: var(--status-pending-background);
+  --color-status-pending-foreground: var(--status-pending-foreground);
+  --color-status-pending-border: var(--status-pending-border);
+  --color-status-confirmed-background: var(--status-confirmed-background);
+  --color-status-confirmed-foreground: var(--status-confirmed-foreground);
+  --color-status-confirmed-border: var(--status-confirmed-border);
+  --color-status-rejected-background: var(--status-rejected-background);
+  --color-status-rejected-foreground: var(--status-rejected-foreground);
+  --color-status-rejected-border: var(--status-rejected-border);
+  --color-status-completed-background: var(--status-completed-background);
+  --color-status-completed-foreground: var(--status-completed-foreground);
+  --color-status-completed-border: var(--status-completed-border);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -45,7 +134,11 @@
   border-color: var(--border);
 }
 html {
+  color-scheme: light;
   scroll-behavior: smooth;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 body {
   background: var(--background);
@@ -60,6 +153,9 @@ body {
     sans-serif;
   font-size: 16px;
   line-height: 1.6;
+  transition:
+    color 180ms ease-out,
+    background-color 180ms ease-out;
 }
 html[lang="fa"] body,
 html[lang="ps"] body {
@@ -75,6 +171,82 @@ textarea {
 :focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 3px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem;
+  color: var(--foreground);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+}
+.theme-toggle-labeled {
+  width: 100%;
+  padding-inline-end: 0.75rem;
+}
+.theme-toggle-track {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 3.75rem;
+  height: 2.25rem;
+  overflow: hidden;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+.theme-toggle-sun,
+.theme-toggle-moon {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: color 180ms ease-out;
+}
+.theme-toggle-sun {
+  inset-inline-start: 0.5rem;
+  color: var(--featured);
+}
+.theme-toggle-moon {
+  inset-inline-end: 0.5rem;
+  color: var(--muted-foreground);
+}
+.theme-toggle-thumb {
+  position: absolute;
+  inset-block-start: 0.3rem;
+  inset-inline-start: 0.3rem;
+  width: 1.55rem;
+  height: 1.55rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 0.2rem 0.65rem color-mix(in srgb, var(--foreground) 17%, transparent);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-theme="dark"] .theme-toggle-thumb {
+  transform: translateX(1.5rem);
+}
+html[dir="rtl"][data-theme="dark"] .theme-toggle-thumb {
+  transform: translateX(-1.5rem);
+}
+html[data-theme="dark"] .theme-toggle-track {
+  background: var(--secondary-soft);
+  border-color: color-mix(in srgb, var(--secondary) 58%, var(--border));
+}
+html[data-theme="dark"] .theme-toggle-moon {
+  color: var(--secondary);
+}
+html[data-theme="dark"] .theme-toggle-sun {
+  color: var(--muted-foreground);
 }
 
 .map-placeholder::before {
@@ -112,6 +284,22 @@ textarea {
 .maplibregl-ctrl-attrib {
   font-size: 0.7rem;
 }
+html[data-theme="dark"] .maplibregl-ctrl-group,
+html[data-theme="dark"] .maplibregl-ctrl-attrib,
+html[data-theme="dark"] .maplibregl-popup-content {
+  color: var(--foreground);
+  background: var(--surface);
+}
+html[data-theme="dark"] .maplibregl-ctrl-group button + button {
+  border-color: var(--border);
+}
+html[data-theme="dark"] .maplibregl-ctrl-icon {
+  filter: invert(1) hue-rotate(115deg);
+}
+html[data-theme="dark"] .maplibregl-popup-tip {
+  border-top-color: var(--surface);
+  border-bottom-color: var(--surface);
+}
 
 .shell {
   width: min(100% - 2rem, 80rem);
@@ -130,14 +318,158 @@ textarea {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+.display-title {
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+}
+.hero-arch {
+  border-radius: 10rem 10rem var(--radius) var(--radius);
+}
+.hero-artifact-stage {
+  position: relative;
+  width: min(100%, 36rem);
+  margin-inline: auto;
+  padding: 1.25rem 1rem 2.75rem;
+  perspective: 75rem;
+  isolation: isolate;
+}
+.hero-orbit {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--featured) 52%, transparent);
+  border-radius: 999px;
+}
+.hero-orbit-outer {
+  inset: 2% -1% 14% 8%;
+}
+.hero-orbit-inner {
+  inset: 9% 7% 21% 16%;
+  border-color: color-mix(in srgb, var(--secondary) 42%, transparent);
+}
+.hero-artifact {
+  --hero-rotate-x: 0deg;
+  --hero-rotate-y: 0deg;
+  --hero-shift-x: 0px;
+  --hero-shift-y: 0px;
+  position: relative;
+  display: block;
+  width: min(88%, 28rem);
+  margin-inline: auto;
+  color: var(--foreground);
+  transform: rotateX(var(--hero-rotate-x)) rotateY(var(--hero-rotate-y));
+  transform-style: preserve-3d;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  touch-action: manipulation;
+}
+.hero-artifact:focus-visible {
+  outline-offset: 0.75rem;
+}
+.hero-artifact-portal {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 0.5rem solid var(--sand);
+  border-radius: 12rem 12rem var(--radius) var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1.75rem 4rem color-mix(in srgb, var(--foreground) 17%, transparent);
+  transform: translateZ(1.25rem);
+  transform-style: preserve-3d;
+}
+.hero-artifact-image {
+  transform: translate3d(var(--hero-shift-x), var(--hero-shift-y), 0) scale(1.055);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-artifact-route {
+  position: absolute;
+  inset: 7% 7% 9%;
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--foreground) 40%, transparent));
+  transform: translateZ(2rem);
+}
+.hero-artifact-route svg {
+  width: 100%;
+  height: 100%;
+}
+.hero-artifact-route path {
+  stroke: var(--on-image);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.035 0.025;
+  stroke-dashoffset: 0.2;
+  transition: stroke-dashoffset 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-artifact-route circle {
+  fill: var(--featured);
+  stroke: var(--on-image);
+  stroke-width: 3;
+}
+.hero-artifact-pin,
+.hero-artifact-compass,
+.hero-artifact-icon {
+  display: grid;
+  place-items: center;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary-foreground) 45%, transparent);
+}
+.hero-artifact-pin {
+  position: absolute;
+  inset-block-start: 18%;
+  inset-inline-end: 13%;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  transform: translateZ(3rem);
+}
+.hero-artifact-compass {
+  position: absolute;
+  inset-block-start: 7%;
+  inset-inline-start: -2.25rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0.3rem solid var(--surface);
+  border-radius: 999px;
+  box-shadow: 0 0.75rem 2rem color-mix(in srgb, var(--foreground) 18%, transparent);
+  transform: translateZ(4rem) rotate(-8deg);
+}
+.hero-artifact-card {
+  position: absolute;
+  inset-inline: -1.5rem 10%;
+  inset-block-end: -2.5rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 0.25rem);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--foreground) 14%, transparent);
+  transform: translateZ(4.5rem);
+}
+.hero-artifact-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+}
+.hero-artifact:hover .hero-artifact-card,
+.hero-artifact:focus-visible .hero-artifact-card {
+  border-color: color-mix(in srgb, var(--secondary) 55%, var(--border));
+}
+.hero-artifact:hover .hero-artifact-route path,
+.hero-artifact:focus-visible .hero-artifact-route path {
+  stroke-dashoffset: 0;
+}
 .sample-scene {
-  background: #b6c7b6;
+  background: color-mix(in srgb, var(--primary) 28%, var(--surface));
 }
 .sample-scene[data-tone="stone"] {
-  background: #d7c4a2;
+  background: var(--sand);
 }
 .sample-scene[data-tone="sky"] {
-  background: #a8c4c4;
+  background: color-mix(in srgb, var(--secondary) 32%, var(--surface));
+}
+html[lang="fa"] .display-title,
+html[lang="ps"] .display-title {
+  font-family: "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
 }
 @media (min-width: 640px) {
   .shell {
@@ -151,6 +483,9 @@ textarea {
   .section-space {
     padding-block: 5rem;
   }
+  .hero-artifact-stage {
+    padding-block: 0.5rem 3rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -159,5 +494,9 @@ textarea {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+  .hero-artifact,
+  .hero-artifact-image {
+    transform: none !important;
   }
 }

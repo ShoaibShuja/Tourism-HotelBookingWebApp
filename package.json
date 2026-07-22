@@ -10,7 +10,7 @@
   "scripts": {
     "prepare:map-assets": "node scripts/prepare-map-assets.mjs",
     "predev": "node scripts/prepare-map-assets.mjs",
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "prebuild": "node scripts/prepare-map-assets.mjs",
     "build": "next build",
     "start": "next start",

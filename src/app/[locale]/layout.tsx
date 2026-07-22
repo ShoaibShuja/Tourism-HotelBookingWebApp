@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { rtlLocales, routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/seo";
+import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/config";
 
 export const metadata: Metadata = {
   title: "Afghan Tourism",
@@ -34,6 +35,12 @@ export default async function LocaleLayout({
 
   return (
     <html dir={direction} lang={locale} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }}
+          id="theme-bootstrap"
+        />
+      </head>
       <body className="flex min-h-dvh flex-col antialiased">
         <NextIntlClientProvider messages={messages}>
           <a

@@ -17,6 +17,9 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
         menu: t("menu"),
         closeMenu: t("closeMenu"),
         locale: t("locale"),
+        themeToggle: t("themeToggle"),
+        useDarkTheme: t("useDarkTheme"),
+        useLightTheme: t("useLightTheme"),
       }}
     />
   );
