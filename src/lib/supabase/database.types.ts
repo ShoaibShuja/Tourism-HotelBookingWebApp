@@ -2,10 +2,6 @@
 // It intentionally mirrors the checked-in migrations so application queries remain typed before a local project exists.
 export type AppLocale = "en" | "fa" | "ps";
 export type BookingStatus = "pending" | "confirmed" | "rejected" | "completed";
-export type NotificationEvent =
-  | "booking_requested"
-  | "booking_confirmed"
-  | "booking_rejected";
 
 export type Database = {
   public: {
@@ -343,25 +339,6 @@ export type Database = {
           message: string;
         };
         Update: { status?: "new" | "in_progress" | "closed"; admin_note?: string | null };
-        Relationships: [];
-      };
-      notification_outbox: {
-        Row: {
-          id: string;
-          booking_id: string;
-          event: NotificationEvent;
-          recipient_email: string;
-          locale: AppLocale;
-          status: "pending" | "processing" | "sent" | "failed";
-          attempts: number;
-          provider_message_id: string | null;
-          last_error_code: string | null;
-          sent_at: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: never;
-        Update: never;
         Relationships: [];
       };
     };

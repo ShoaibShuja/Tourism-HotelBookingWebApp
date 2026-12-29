@@ -15,6 +15,9 @@ set local app.demo_user_id = '9b5a5773-a1f8-4b0e-abe5-60f8e9f33425';
 
 do $$
 begin
+  if to_regclass('public.notification_outbox') is not null then
+    raise exception 'Apply migration 20261229000100 before running this seed';
+  end if;
   if not exists (
     select 1 from public.profiles where id::text = current_setting('app.demo_user_id')
   ) then
@@ -304,23 +307,6 @@ begin
     ('c1000003-0000-4000-8000-000000000003', demo_user_id, 'Expanded demo heritage visitor', 'expanded.heritage@example.com', 'Demo inquiry: What local access guidance should we check before visiting?', 'in_progress', 'Demo note: verify current information before replying.'),
     ('c1000004-0000-4000-8000-000000000004', demo_user_id, 'Expanded demo traveler', 'expanded.demo@example.com', 'Demo inquiry: Thank you for explaining the pay-at-property process.', 'closed', 'Demo note: closed after providing general booking guidance.')
   on conflict (id) do nothing;
-
-  -- Booking triggers create outbox rows. Mark them sent so no configured scheduler can
-  -- deliver to demo addresses. Added status rows exercise confirmation/rejection history.
-  update public.notification_outbox
-  set status = 'sent', attempts = 0, provider_message_id = 'expanded-demo-not-sent',
-    sent_at = timezone('utc', now())
-  where booking_id in (
-    completed_kandahar_id, completed_jalalabad_id, confirmed_ghazni_id,
-    pending_lashkar_gah_id, rejected_samangan_id
-  ) and status in ('pending', 'failed');
-
-  insert into public.notification_outbox
-    (id, booking_id, event, recipient_email, locale, status, attempts, provider_message_id, sent_at)
-  values
-    ('a1000001-0000-4000-8000-000000000001', confirmed_ghazni_id, 'booking_confirmed', 'expanded.demo@example.com', 'en', 'sent', 0, 'expanded-demo-not-sent', timezone('utc', now())),
-    ('a1000002-0000-4000-8000-000000000002', rejected_samangan_id, 'booking_rejected', 'expanded.demo@example.com', 'en', 'sent', 0, 'expanded-demo-not-sent', timezone('utc', now()))
-  on conflict (booking_id, event) do nothing;
 end;
 $$;
 

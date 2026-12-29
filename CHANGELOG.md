@@ -2,13 +2,17 @@
 
 ## Unreleased
 
+### Removed
+
+- Removed automatic booking request and status emails, the scheduled sender, and its environment settings. Migration `20261229000100` removes the email delivery queue and its history. Travelers continue to see booking status in their accounts, and Supabase Auth handles confirmation and password reset.
+
 ### Added
 
 - Added a vibrant site-wide dark mode with semantic theme tokens, localized desktop/mobile controls, operating-system defaults, and a persisted user-device preference across routes and reloads.
 - Added an image-led localized homepage, province discovery links, restrained travel themes, and a more scannable traveler dashboard with booking and saved-place thumbnails, semantic statistics, resilient image fallbacks, and travel-specific empty states.
 - Added a lightweight interactive 3D travel portal to the homepage hero with pointer-responsive depth, a keyboard focus state, a reduced-motion fallback, and a direct link to attraction discovery.
 - Added a project-generated Afghanistan highlands hero, lightweight project-authored dashboard illustrations, and an image provenance manifest.
-- Added a rerunnable Supabase SQL Editor demo seed with real Afghan geographic and heritage references plus clearly labeled demo operational records for the catalog, booking, inquiry, favorite, review, and notification workflows.
+- Added a rerunnable Supabase SQL Editor demo seed with real Afghan geographic and heritage references plus clearly labeled demo operational records for the catalog, booking, inquiry, favorite, and review workflows.
 - Added a separate expanded hosted demo seed with five more fictional accommodations, seven more real Afghan attractions, broader province coverage, and additional localized workflow history.
 - Added explicit interactive-map coordinate coverage and a post-seed coordinate check to the hosted SQL Editor demo seed.
 - Added on-demand MapLibre maps backed by the free OpenFreeMap Positron style, with localized controls, visible attribution, resilient failure states, and an administrator coordinate picker.

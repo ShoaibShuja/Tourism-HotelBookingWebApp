@@ -4,13 +4,13 @@
 
 Build a fast, trustworthy, responsive tourism and hotel booking application for Afghanistan. Keep the interface calm, minimal, welcoming, accessible, mobile-first, and low-bandwidth friendly. Primary light-mode colors are Forest Green and Cream, expressed through semantic design tokens only. Use restrained Afghan influence; avoid clutter, carousels, generic dashboards, excessive cards, gradients, shadows, and animation.
 
-Required: public hotel/attraction discovery; filtering; localized details, photos, maps, amenities, availability, reviews, favorites; request-to-book and pay-at-property messaging; booking states `pending`, `confirmed`, `rejected`, `completed`; user booking history; one secure administrator dashboard for listings, images, pricing, amenities, blocks, bookings, completion, and basic statistics; completed-stay reviews; contact inquiries; booking/status email notifications.
+Required: public hotel/attraction discovery; filtering; localized details, photos, maps, amenities, availability, reviews, favorites; request-to-book and pay-at-property messaging; booking states `pending`, `confirmed`, `rejected`, `completed`; user booking history; one secure administrator dashboard for listings, images, pricing, amenities, blocks, bookings, completion, and basic statistics; completed-stay reviews; contact inquiries.
 
-Excluded: payments, owner/partner accounts, multi-tenancy, complex RBAC, currency conversion, dynamic pricing, AI recommendations, chat, native apps, OTA sync, Elasticsearch/Algolia, loyalty, blog/CMS, push notifications, listing approvals, owner audit logs.
+Excluded: automatic booking/status emails, payments, owner/partner accounts, multi-tenancy, complex RBAC, currency conversion, dynamic pricing, AI recommendations, chat, native apps, OTA sync, Elasticsearch/Algolia, loyalty, blog/CMS, push notifications, listing approvals, owner audit logs.
 
 ## Technology and localization
 
-- Next.js (App Router), strict TypeScript, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (Postgres/Auth/Storage/API/RLS/Edge Functions), Vercel, simple Mapbox or Google Maps Embed, next-intl, Resend or Supabase SMTP.
+- Next.js (App Router), strict TypeScript, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (Postgres/Auth/Storage/API/RLS/Edge Functions), Vercel, simple Mapbox or Google Maps Embed, next-intl.
 - Use pnpm consistently. The `pnpm-lock.yaml` is authoritative.
 - Locales: `en` LTR, `fa` RTL (Dari), `ps` RTL. Keep UI strings out of components, use locale-aware dates/numbers, no concatenated translation fragments or English-only production routes. Flag uncertain translations for review.
 

@@ -25,8 +25,8 @@ For a local database, install the Supabase CLI, run `supabase start`, then `supa
 ## Before a production deployment
 
 - Set `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel Production and Preview. Production builds fail when any is missing.
+- For upgrades from a deployment with automatic booking email, follow the [retirement steps](docs/PROJECT_GUIDE.md#retire-automatic-booking-email) before applying migrations.
 - Link the intended Supabase project, use `supabase db push --dry-run`, then apply reviewed migrations with `supabase db push`.
-- Deploy `dispatch-notifications` and set its secrets in Supabase, not Vercel.
 - Set Supabase Auth Site URL and redirect URLs for `/auth/callback`.
 - Keep `NEXT_PUBLIC_PHONE_AUTH_ENABLED=false` until the SMS provider, CAPTCHA, E.164 handling, rate limits, and Afghan delivery have passed Preview acceptance.
 

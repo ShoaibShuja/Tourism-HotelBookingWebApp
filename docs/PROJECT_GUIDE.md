@@ -15,7 +15,6 @@ It deliberately does **not** take payments, provide hotel-owner accounts, chat, 
 | `messages`                    | English, Dari, and Pashto interface text.                     |
 | `src/lib`                     | Supabase clients, schemas, repositories, formatting, and SEO. |
 | `supabase/migrations`         | Ordered database and security changes.                        |
-| `supabase/functions`          | The scheduled booking-notification sender.                    |
 | `supabase/seed.sql`           | Fictional local-only sample data.                             |
 | `e2e` and `src/**/*.test.tsx` | Browser and unit/component checks.                            |
 
@@ -35,7 +34,7 @@ For a local database, install the Supabase CLI, run `supabase start`, then `supa
 
 ## 4. Environment values
 
-Set public values in Vercel for **Production and Preview**. Put Edge Function secrets only in Supabase. Never commit `.env.local` or real values.
+Set public values in Vercel for **Production and Preview**. Never commit `.env.local` or real values.
 
 | Variable                               | Visibility                           | Where it comes from                           | Use                                                                            |
 | -------------------------------------- | ------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -44,15 +43,9 @@ Set public values in Vercel for **Production and Preview**. Put Edge Function se
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public                               | Supabase Dashboard: Connect or Settings > API | Browser/server public API access.                                              |
 | `NEXT_PUBLIC_PHONE_AUTH_ENABLED`       | Public                               | Set `true` only after SMS acceptance          | Keeps phone OTP hidden unless the configured provider is ready for production. |
 | `NEXT_PUBLIC_MAP_STYLE_URL`            | Public, optional                     | OpenFreeMap or compatible style URL           | Overrides the free OpenFreeMap Positron style used by interactive maps.        |
-| `SUPABASE_URL`                         | Server-only, supplied by Supabase    | Deployed Edge Function runtime                | Function connection URL; do not set it in Vercel.                              |
-| `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, Edge Function           | Supabase Dashboard: Settings > API            | Lets the notification function process its outbox.                             |
-| `RESEND_API_KEY`                       | Server-only, Edge Function           | Resend: API Keys                              | Sends booking emails.                                                          |
-| `RESEND_FROM_EMAIL`                    | Server-only, Edge Function           | A mailbox on a verified Resend domain         | The visible sender, such as `Bookings <bookings@example.com>`.                 |
-| `ADMIN_NOTIFICATION_EMAIL`             | Server-only, Edge Function           | Owner-controlled inbox                        | Receives new-booking alerts.                                                   |
-| `NOTIFICATION_CRON_SECRET`             | Server-only, Edge Function/scheduler | Generate a long random secret                 | Authorizes the scheduler call.                                                 |
 | `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`   | Server-only, optional                | Generate once                                 | Needed only for multiple self-hosted Next.js instances, not normal Vercel use. |
 
-Production builds require the two public Supabase values. Until a custom domain exists, canonical URLs use Vercel's generated production URL. Set `NEXT_PUBLIC_SITE_URL` only after adding the custom HTTPS domain. The app intentionally has no Vercel service-role or Resend value; the blank secret entries in `.env.example` document the separate Supabase Edge Function configuration.
+Production builds require the two public Supabase values. Until a custom domain exists, canonical URLs use Vercel's generated production URL. Set `NEXT_PUBLIC_SITE_URL` only after adding the custom HTTPS domain.
 
 ## 5. Supabase production setup
 
@@ -71,11 +64,15 @@ Production builds require the two public Supabase values. Until a custom domain 
 
 Migrations are applied in filename order. Do not rename applied migration timestamps, edit an applied migration, use `supabase db reset` remotely, or add `--include-seed` to a production push. `supabase/seed.sql` is local sample data only and is not used by a normal `db push`.
 
+### Retire automatic booking email
+
+For an existing deployment that used automatic booking email, stop the scheduler and remove the deployed `dispatch-notifications` Supabase Edge Function before applying migration `20261229000100`. Remove the sender and scheduler secrets wherever they were configured. Keep a database backup if prior delivery records need to be retained. The migration removes the delivery queue and its history. Travelers check their booking status under Account, and administrators manage requests under Bookings. Supabase Auth still handles account confirmation and password reset.
+
 ### Load hosted demo data
 
-For a populated demo environment, use `supabase/hosted-demo-seed.sql` in the Supabase SQL Editor after all migrations are applied. First create a test Auth user, copy its `public.profiles.id`, and replace the script placeholder. The script preserves Auth users and roles, seeds the catalog, valid map coordinates for every demo hotel and attraction, availability, all booking states, favorites, a completed-stay review, inquiries, and non-deliverable notification history. Seeded booking creation times are deliberately older than the five-minute production throttle window so all four workflow states can be loaded in one transaction. The script is safe to rerun when the selected user already has its seeded favorites. It cannot upload private Storage objects; upload licensed images through the administrator interface after seeding. Its cities and heritage entries are real, while accommodation, price, availability, contact, and review records are explicitly demo data and must not be treated as live inventory.
+For a populated demo environment, use `supabase/hosted-demo-seed.sql` in the Supabase SQL Editor after all migrations are applied. First create a test Auth user, copy its `public.profiles.id`, and replace the script placeholder. The script preserves Auth users and roles, seeds the catalog, valid map coordinates for every demo hotel and attraction, availability, all booking states, favorites, a completed-stay review, and inquiries. Seeded booking creation times are deliberately older than the five-minute production throttle window so all four workflow states can be loaded in one transaction. The script is safe to rerun when the selected user already has its seeded favorites. It cannot upload private Storage objects; upload licensed images through the administrator interface after seeding. Its cities and heritage entries are real, while accommodation, price, availability, contact, and review records are explicitly demo data and must not be treated as live inventory.
 
-For a fuller catalog, run `supabase/hosted-expanded-demo-seed.sql` independently or after the base seed. Replace the one `REPLACE_WITH_EXISTING_PROFILE_UUID` value in its `SET` statement, even when both scripts use the same test user. Do not paste instructions or Markdown fences into the SQL Editor. The expanded seed adds five fictional accommodations and seven real attractions across Kandahar, Nangarhar, Ghazni, Helmand, Samangan, Bamyan, Ghor, Balkh, Herat, and Kabul. It also adds all booking states, two completed-stay reviews, favorites, inquiries, availability blocks, and non-deliverable notification history. Catalog inserts are rerunnable; fixed operational records are inserted once. Map coordinates are approximate discovery points and must not be used for navigation. Dari and Pashto seed copy requires native-speaker review before production use.
+For a fuller catalog, run `supabase/hosted-expanded-demo-seed.sql` independently or after the base seed. Replace the one `REPLACE_WITH_EXISTING_PROFILE_UUID` value in its `SET` statement, even when both scripts use the same test user. Do not paste instructions or Markdown fences into the SQL Editor. The expanded seed adds five fictional accommodations and seven real attractions across Kandahar, Nangarhar, Ghazni, Helmand, Samangan, Bamyan, Ghor, Balkh, Herat, and Kabul. It also adds all booking states, two completed-stay reviews, favorites, inquiries, and availability blocks. Catalog inserts are rerunnable; fixed operational records are inserted once. Map coordinates are approximate discovery points and must not be used for navigation. Dari and Pashto seed copy requires native-speaker review before production use.
 
 Seeded listings without private Storage images use the local photographs in `public/images/extra-images`. Exact filename matches are assigned to their destination; fictional hotels and unmatched places use stable representative Afghanistan travel scenes. These application fallbacks cover discovery cards, detail galleries, favorites, and booking history. Administrator-uploaded licensed images remain authoritative when present. Verify the provenance requirements in `public/images/LICENSES.md` before production release.
 
@@ -88,15 +85,12 @@ Seeded listings without private Storage images use the local photographs in `pub
 
 For the first administrator, `granted_by` may be `NULL`. Later grants should record the current administrator ID. The table has RLS and the application only checks membership server-side.
 
-## 6. Storage, maps, and email
+## 6. Storage and maps
 
 | Area   | Production expectation                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Images | Migrations create private `hotel-images` and `attraction-images` buckets. Only administrators can upload; storage accepts JPEG, PNG, or WebP up to 8 MB and approved paths. Do not make buckets public. Listing cards, detail galleries, bookings, and saved places prefer signed Storage URLs and otherwise use stable local photographs. Local asset provenance and release requirements are documented in `public/images/LICENSES.md`. |
 | Maps   | MapLibre loads OpenFreeMap Positron only after a visitor activates a map. No account or API key is required. Attribution must remain visible. Add verified latitude/longitude through the administrator coordinate picker or fields.                                                                                                                                                                                                      |
-| Email  | Verify the sender domain in Resend, configure its DNS records, and use a sender on that verified domain. Set Edge Function secrets in Supabase.                                                                                                                                                                                                                                                                                           |
-
-To deploy notifications: install/log in to the Supabase CLI, set the five Edge Function secrets in the dashboard or with a gitignored env file, then run `supabase functions deploy dispatch-notifications`. `supabase/config.toml` deliberately disables gateway JWT validation for this function because its handler requires `Authorization: Bearer <NOTIFICATION_CRON_SECRET>` instead. Configure one trusted scheduler to call the function on a regular interval with that exact header. Do not expose the URL or secret in client code.
 
 OpenFreeMap is a free external service without an SLA. A map outage must not block listing details or administrator saves: users keep an OpenStreetMap link and administrators keep the numeric coordinate fields. To replace the provider, set `NEXT_PUBLIC_MAP_STYLE_URL` to a compatible MapLibre style URL and add its exact origin to the CSP generation in `next.config.ts`. Maps send only public listing coordinates and normal browser request metadata; they never receive profile, booking, or inquiry data. `pnpm dev` and `pnpm build` prepare the locally served RTL shaping asset used for Dari and Pashto labels.
 
@@ -113,7 +107,7 @@ Before diagnosing a repeated build error, confirm the deployment log's commit ma
 
 ## 8. Release checklist
 
-Before approving `release/v1.0.0`, use Node 22 and run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm test:e2e`, and `pnpm build`. Review the three locales on mobile and desktop, including both RTL locales. Verify that anonymous navigation shows Sign in, authenticated navigation shows Sign out, and signing out returns to the localized home with Sign in restored. Activate a hotel and attraction map, verify attribution and fallback behavior, and test the administrator coordinate picker. Confirm the migration dry run, private storage policy behavior, auth callback URLs, Preview deployment, email delivery, backup/restore, and trusted notification scheduler.
+Before approving `release/v1.0.0`, use Node 22 and run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm test:e2e`, and `pnpm build`. Review the three locales on mobile and desktop, including both RTL locales. Verify that anonymous navigation shows Sign in, authenticated navigation shows Sign out, and signing out returns to the localized home with Sign in restored. Activate a hotel and attraction map, verify attribution and fallback behavior, and test the administrator coordinate picker. Confirm the migration dry run, private storage policy behavior, auth callback URLs, Auth confirmation and password reset, Preview deployment, and backup/restore.
 
 On a workstation without Playwright's bundled Chromium, set the temporary test-only `PLAYWRIGHT_EXECUTABLE_PATH` to an installed Chrome or Chromium executable. CI should continue using Playwright-managed browsers.
 
@@ -127,7 +121,7 @@ Choose a language, search hotels or attractions, open a detail page, choose vali
 
 ### Administrator
 
-Open `/{locale}/admin`. Add a hotel or attraction as a draft, complete English/Dari/Pashto text, select city, and enter coordinates. Hotels also need price, guest limit, rating, and amenities. Upload approved images, preview the listing, then activate it. Use Availability to block dates; use Bookings to confirm, reject with a reason, or complete a confirmed stay. Review Inquiries and the notification outbox in Supabase when emails need attention.
+Open `/{locale}/admin`. Add a hotel or attraction as a draft, complete English/Dari/Pashto text, select city, and enter coordinates. Hotels also need price, guest limit, rating, and amenities. Upload approved images, preview the listing, then activate it. Use Availability to block dates; use Bookings to confirm, reject with a reason, or complete a confirmed stay. Use Inquiries to review contact messages.
 
 ### Brand and content changes
 
@@ -147,7 +141,6 @@ Khawas uses a symbol-only arch, mountain, route, and sun mark so the accompanyin
 
 Light and dark palettes are paired semantic-token sets in `src/app/globals.css`. The pre-hydration script in the locale layout prevents a wrong-theme flash, and `src/components/layout/theme-toggle.tsx` persists an explicit visitor choice in local storage plus a same-site cookie. With no explicit choice, the operating-system preference is used. When adding a surface or state, use an existing semantic token and verify contrast in both themes; do not add page-specific dark-mode colors.
 | Map provider | `src/components/discovery/map-embed.tsx` and `next.config.ts`. |
-| Email sender/alerts | Supabase Edge Function secrets, `supabase/functions/dispatch-notifications/index.ts`, and Resend. |
 
 ## 10. Recovery and maintenance
 
@@ -155,11 +148,10 @@ Light and dark palettes are paired semantic-token sets in `src/app/globals.css`.
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Failed Vercel deployment | Use Vercel Deployments to promote the last known-good deployment. Then fix and redeploy from Git; do not edit production files in the browser.                                                                                                      |
 | Failed migration         | Stop the rollout, restore from the pre-change backup if data changed, and create a new corrective migration. Do not edit or rerun a partially applied file blindly. Use `supabase migration repair` only after understanding the migration history. |
-| Failed emails            | Inspect `notification_outbox` for `failed` status and `last_error_code`; confirm function secrets, verified sender domain, scheduler header, and Resend logs. The function retries up to five times.                                                |
 | Database backup          | Enable and verify the plan’s point-in-time/daily backup capability before launch. Periodically test restore into a separate project.                                                                                                                |
 | Storage backup           | Private bucket files are not covered by a SQL-only export. Schedule a secure object copy/export and test restoring a sample image plus its database reference.                                                                                      |
 | Dependency updates       | Create a branch, update with pnpm, review lockfile and release notes, run all checks, deploy Preview, then merge. Apply security updates promptly.                                                                                                  |
-| Basic security           | Review administrators, Auth redirect URLs, Vercel/Supabase/Resend access, DNS, secrets, and failed email records quarterly. Rotate secrets after staff changes or suspected exposure.                                                               |
+| Basic security           | Review administrators, Auth redirect URLs, Vercel and Supabase access, DNS, and secrets quarterly. Rotate secrets after staff changes or suspected exposure.                                                               |
 
 ## 11. Checks and common problems
 
@@ -175,7 +167,6 @@ When a typed Supabase query switches between related tables, keep each table pai
 | `/en/admin` redirects to Account                | The signed-in user is not in `administrator_users`; grant safely through the SQL Editor.                        |
 | Image upload fails                              | Check administrator membership, private bucket policies, 8 MB maximum, image format, and required path pattern. |
 | Map is empty                                    | Add valid latitude and longitude; OpenStreetMap needs no key.                                                   |
-| Email stays pending/failed                      | Check scheduler, function deployment, secrets, verified Resend sender, and outbox error code.                   |
 | Local build fails on Node 24                    | Use Node 22; the local Next Intl SWC plugin is not compatible with the recorded Node 24 environment.            |
 
 ## 12. Phase history and glossary
@@ -185,8 +176,8 @@ When a typed Supabase query switches between related tables, keep each table pai
 | Foundation             | Locale-aware Next.js, Supabase schema/RLS, storage, and local seed scaffolding.        |
 | Discovery              | Database-backed localized catalog, search, filters, maps, gallery, and SEO.            |
 | Booking and admin      | Request-to-book, booking states, secure management, availability, and dashboard.       |
-| Trust                  | Favorites, reviews, inquiries, notification outbox, and Resend function.               |
+| Trust                  | Favorites, completed-stay reviews, and contact inquiries.               |
 | Hardening              | CI, headers, robots/sitemap, upload limits, booking throttle, and recovery safeguards. |
 | Deployment preparation | Production validation and beginner operating runbooks.                                 |
 
-**Callback**: the URL that finishes email confirmation or password recovery. **Migration**: a versioned database change. **RLS**: database rules that decide which rows a person may access. **Edge Function**: server code hosted by Supabase. **Outbox**: durable email work waiting to be sent. **Preview deployment**: a private Vercel build for checking a branch before production.
+**Callback**: the URL that finishes email confirmation or password recovery. **Migration**: a versioned database change. **RLS**: database rules that decide which rows a person may access. **Preview deployment**: a private Vercel build for checking a branch before production.

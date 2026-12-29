@@ -14,6 +14,8 @@ select has_function('public', 'create_booking_request', array['uuid', 'date', 'd
 select has_function('public', 'get_hotel_unavailable_ranges', array['uuid', 'date', 'date']);
 select has_index('public', 'bookings', 'bookings_user_request_token_key');
 select has_trigger('public', 'bookings', 'bookings_rate_limit');
+select hasnt_trigger('public', 'bookings', 'bookings_enqueue_notification');
+select hasnt_table('public', 'notification_outbox');
 select ok(
   not has_schema_privilege('anon', 'private', 'usage'),
   'anonymous requests cannot access the private schema directly'

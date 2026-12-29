@@ -1,19 +1,19 @@
 # Project State
 
-- Last updated: 2026-07-22
+- Last updated: 2026-12-29
 - Current phase: Version 1.0 post-merge validation and deployment preparation
-- Current branch: `codex/fix/navigation-sign-out`
-- Latest relevant changes: uncommitted session-aware navigation sign-out fix on top of PR #15 merged at `19db9df`; PR #14 merged `codex/feature/home-dashboard-ui` at `4279831`; PR #12 merged `release/v1.0.0`
+- Current branch: `chore/remove-booking-email`
+- Latest relevant changes: automatic booking email removal on top of `main` at `bb1168c` (PR #16). No `develop` branch exists locally or on origin.
 
 ## Delivered capabilities
 
 - Locale-prefixed English, Dari, and Pashto Next.js routes with RTL support.
 - Database-backed public hotel/attraction discovery, search, filters, signed images, maps, metadata, and sitemap/robots.
-- Request-to-book stays, account history, favorites, completed-stay reviews, contact inquiries, and notification outbox.
+- Request-to-book stays, account history, favorites, completed-stay reviews and contact inquiries.
 - Protected administrator listing, image, availability, booking, and inquiry workflows.
 - Supabase RLS, private image buckets, upload constraints, booking invariants/rate limit, CI, and response security headers.
-- A SQL Editor-safe medium demo seed at `supabase/hosted-demo-seed.sql` covers catalog, valid coordinates for every demo map, amenities, availability, booking states, favorites, reviews, inquiries, and non-deliverable notification history without creating Auth users or Storage objects. Its booking timestamps avoid the production rate-limit trigger, city lookups respect province-scoped uniqueness, and favorite inserts tolerate existing matching favorites.
-- A separate SQL Editor-safe expanded seed at `supabase/hosted-expanded-demo-seed.sql` can run independently or after the base seed. It adds five fictional demo accommodations, seven real Afghan attractions, ten province-scoped cities, fourteen amenities, five booking records across all states, two reviews, four favorites, four inquiries, and inert notification history. All listings include English, Dari, and Pashto content plus approximate map points; localized copy remains flagged for native-speaker review.
+- A SQL Editor-safe medium demo seed at `supabase/hosted-demo-seed.sql` covers catalog, valid coordinates for every demo map, amenities, availability, booking states, favorites, reviews, and inquiries without creating Auth users or Storage objects. Its booking timestamps avoid the production rate-limit trigger, city lookups respect province-scoped uniqueness, and favorite inserts tolerate existing matching favorites.
+- A separate SQL Editor-safe expanded seed at `supabase/hosted-expanded-demo-seed.sql` can run independently or after the base seed. It adds five fictional demo accommodations, seven real Afghan attractions, ten province-scoped cities, fourteen amenities, five booking records across all states, two reviews, four favorites, and four inquiries. All listings include English, Dari, and Pashto content plus approximate map points; localized copy remains flagged for native-speaker review.
 - On-demand MapLibre detail maps use the free OpenFreeMap Positron style with localized controls, visible attribution, outage fallbacks, and an administrator coordinate picker. The style URL is configurable and no geocoding, routing, account, or API key is used.
 - The homepage now uses a project-generated optimized highlands hero inside a lightweight interactive 3D travel portal, real listing covers when administrators provide them, province links, restrained travel themes, and clearer section hierarchy. The portal adds pointer depth and a keyboard focus state while remaining static for touch and reduced-motion users. The traveler dashboard adds localized summary statistics, signed booking/favorite thumbnails, image failure fallbacks, and useful illustrated empty states without changing booking states or RLS.
 - Image-less listings now use the photographs in `public/images/extra-images` across discovery cards, detail galleries, favorites, and booking history. All 22 hosted-seed listings have explicit mappings, exact filename matches are preferred, all 21 supplied assets are used, future listings receive a stable deterministic photograph, and administrator-managed private Storage images remain authoritative. Illustrative hotel/place assignments use honest localized alternative text rather than claiming to depict fictional properties.
@@ -24,16 +24,17 @@
 ## Production configuration
 
 - Vercel requires `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production and Preview. Canonical URLs use `NEXT_PUBLIC_SITE_URL` when configured, otherwise the Vercel-generated production URL.
-- Supabase holds database migrations, Auth callback allow-list, private storage buckets, and all notification function secrets.
-- `dispatch-notifications` uses a trusted scheduler bearer secret because its gateway JWT check is disabled by `supabase/config.toml`.
+- Supabase holds database migrations, the Auth callback allow-list, and private storage buckets.
+- Migration `20261229000100` removes the booking email queue and its trigger. Existing deployments retire the old scheduler, Edge Function, and associated secrets before applying it. Supabase Auth confirmation and password reset continue through Supabase.
 - `supabase/seed.sql` is local-only. A normal `supabase db push` does not include it.
 
 ## Validation status
 
+- Booking email removal passed strict TypeScript, ESLint with the existing catalog-filter warning, 46 Vitest tests, and the standard Turbopack build of 57 pages. On the production build, five Playwright tests passed and the account and map tests skipped because their inputs were missing. The dev-server run hit a theme-toggle timing failure. Mobile contact-page keyboard focus and layout checks passed in English, Dari, and Pashto.
+- A disposable PostgreSQL 18 instance with Supabase-compatible auth/storage fixtures applied the migration chain, preserved an existing booking during the upgrade, and verified booking requests, all four booking states, cross-user access restrictions, completed-stay reviews, contact inquiries, and two runs of each hosted seed. The Supabase CLI test suite could not run because the CLI was unavailable. Production has yet to receive the migration and scheduler cleanup.
 - Production anonymous catalog reads previously reproduced `42501: permission denied for function is_administrator`; migration `20260717000800` restores only the helper execute privilege required by RLS and keeps the private schema inaccessible. The configured hosted project now returns expanded active listings to anonymous API reads; retain a migration-status check in the final release checklist.
 - Source audit confirmed ordered migrations, private image buckets, callback route `/auth/callback`, OpenStreetMap CSP allowance, and generated robots/sitemap routes.
 - Restored the Supabase database contract's required `Relationships` shape so the locked client no longer infers queried table rows as `never` during the Vercel build typecheck.
-- The Next.js TypeScript project excludes the separately validated Deno Edge Function.
 - A focused TypeScript 5.9.3 check against Supabase 2.110.6 passed for the favorites query after explicit per-table relationships were added; configuration JSON, TypeScript configuration loading, SEO transpilation, and `git diff --check` also passed.
 - Supabase 2.110.6 queries that switch between hotels and attractions now keep literal table/foreign-key pairs in narrowed branches across administrator and catalog reads and writes.
 - Full TypeScript, focused ESLint, all 16 unit/component tests, and a clean Next.js webpack production build passed with placeholder public values; compilation, TypeScript, all 57 generated pages, and trace collection completed.
@@ -52,14 +53,14 @@
 - Phone OTP is hidden by default and requires explicit production configuration after provider acceptance testing.
 - OpenFreeMap is a free external best-effort dependency without an SLA. Map outages do not block listing content or administrator coordinate entry; Dari/Pashto map labels use a locally served RTL shaping asset prepared before development and production builds.
 - Release PR #12 and homepage/dashboard PR #14 were merged to `main`; no release tag was created because the required Node 22, Supabase, browser, and production validation evidence is still incomplete.
-- The configured Vercel deployment renders the expanded seeded catalog on live hotel and attraction pages. A successful deployment log for the final `main` commit, production migration confirmation, DNS, Resend, and scheduler setup are still required for release evidence.
+- The configured Vercel deployment renders the expanded seeded catalog on live hotel and attraction pages. A successful deployment log for the final `main` commit, production migration confirmation and DNS setup are still required for release evidence.
 
 ## Remaining owner actions
 
-- Complete the production Supabase setup and Vercel environment values/redirect URLs, redeploy current `main`, deploy migrations and the Edge Function, and configure DNS/HTTPS and a trusted scheduler.
-- Verify a Resend sender domain, backups/restores, the production auth flow, and real email delivery.
+- Complete the production Supabase setup and Vercel environment values/redirect URLs, redeploy current `main`, apply reviewed migrations, and configure DNS/HTTPS.
+- Verify backups/restores and the production Auth flow, including confirmation and password reset.
 - Confirm and record production rights for the pre-existing `extra-images` assets, upload verified hotel and attraction cover photography through the administrator interface where appropriate, retain license records, and have the new Dari/Pashto interface and Khawas brand wording reviewed by native speakers.
 
 ## Next step
 
-Review, commit, and merge the navigation sign-out fix, then complete final release validation for that exact `main` commit: confirm `20260717000800`, anonymous reads, authenticated sign-in/sign-out, `/en`, `/robots.txt`, `/sitemap.xml`, and a successful Vercel deployment.
+Review the email retirement change, follow the existing-deployment steps in `docs/PROJECT_GUIDE.md`, and apply migration `20261229000100` during the next release.

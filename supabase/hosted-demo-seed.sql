@@ -14,6 +14,9 @@ set local app.demo_user_id = '9b5a5773-a1f8-4b0e-abe5-60f8e9f33425';
 
 do $$
 begin
+  if to_regclass('public.notification_outbox') is not null then
+    raise exception 'Apply migration 20261229000100 before running this seed';
+  end if;
   if not exists (
     select 1 from public.profiles where id::text = current_setting('app.demo_user_id')
   ) then
@@ -257,22 +260,6 @@ begin
       'Demo inquiry: Thank you for the heritage visit information.', 'closed',
       'Demo note: closed after providing general visitor guidance.')
   on conflict (id) do nothing;
-
-  -- Booking triggers create outbox rows. Mark all demo rows sent so a configured scheduler
-  -- cannot deliver email to demo addresses. The extra rows exercise confirmation/rejection views.
-  update public.notification_outbox
-  set status = 'sent', attempts = 0, provider_message_id = 'demo-not-sent', sent_at = timezone('utc', now())
-  where booking_id in (completed_booking_id, confirmed_booking_id, pending_booking_id, rejected_booking_id)
-    and status in ('pending', 'failed');
-
-  insert into public.notification_outbox
-    (id, booking_id, event, recipient_email, locale, status, attempts, provider_message_id, sent_at)
-  values
-    ('bbbbbbbb-1111-4bbb-8bbb-bbbbbbbbbbbb', confirmed_booking_id, 'booking_confirmed',
-      'demo.traveler@example.com', 'en', 'sent', 0, 'demo-not-sent', timezone('utc', now())),
-    ('cccccccc-1111-4ccc-8ccc-cccccccccccc', rejected_booking_id, 'booking_rejected',
-      'demo.traveler@example.com', 'en', 'sent', 0, 'demo-not-sent', timezone('utc', now()))
-  on conflict (booking_id, event) do nothing;
 end;
 $$;
 
