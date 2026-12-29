@@ -173,6 +173,8 @@
     "description": "Keep bookings and saved places in one place.",
     "email": "Email address",
     "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "continue": "Continue",
     "newHere": "New here?",
     "createAccount": "Create an account",

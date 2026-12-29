@@ -156,6 +156,8 @@
     "description": "خپلې غوښتنې او خوندي ځایونه په يو ځای کې وساتئ.",
     "email": "برېښنالیک",
     "password": "پټنوم",
+    "showPassword": "پټنوم ښکاره کړئ",
+    "hidePassword": "پټنوم پټ کړئ",
     "continue": "دوام",
     "newHere": "نوی ياست؟",
     "createAccount": "حساب جوړ کړئ",

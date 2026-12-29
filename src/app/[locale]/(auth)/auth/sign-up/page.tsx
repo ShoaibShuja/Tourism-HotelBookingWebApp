@@ -23,6 +23,8 @@ export default async function SignUpPage({
             labels={{
               email: t("email"),
               password: t("password"),
+              showPassword: t("showPassword"),
+              hidePassword: t("hidePassword"),
               submit: t("createAccount"),
               phone: t("phone"),
               phoneSubmit: t("phoneSubmit"),

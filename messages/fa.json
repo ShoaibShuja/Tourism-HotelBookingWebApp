@@ -156,6 +156,8 @@
     "description": "رزروها و جاهای ذخیره‌شده را در یک جا نگه دارید.",
     "email": "نشانی ایمیل",
     "password": "رمز عبور",
+    "showPassword": "نمایش رمز عبور",
+    "hidePassword": "پنهان کردن رمز عبور",
     "continue": "ادامه",
     "newHere": "تازه آمده‌اید؟",
     "createAccount": "ساختن حساب",

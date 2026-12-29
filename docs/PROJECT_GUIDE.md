@@ -6,6 +6,8 @@ This is a three-language (`en`, `fa`, `ps`) website for finding Afghan hotels an
 
 It does not take online payments or provide chat, currency conversion, dynamic prices, loyalty, a blog, or mobile apps. Business access is granted by an administrator after an offline subscription application.
 
+Sign-in includes an eye control to show or hide the entered password. The control is keyboard accessible and localized.
+
 ### Business accounts and hotel requests
 
 Apply migration `20261229000300` before deploying these pages. Signed-in users can apply under Account → Business account. The administrator reviews applications under Admin → Business account review, optionally sets an expiry date, and can activate or revoke access later. Subscription arrangements happen offline; the application collects no payment.

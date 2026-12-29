@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a localized password visibility control to sign-in.
+
 - Show account navigation for signed-in users and administration navigation for administrators.
 
 - Add localized role-aware account settings with profile, appearance and relevant account links.

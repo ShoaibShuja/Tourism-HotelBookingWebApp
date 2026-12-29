@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Labels = {
   email: string;
   password: string;
+  showPassword: string;
+  hidePassword: string;
   submit: string;
   phone: string;
   phoneSubmit: string;
@@ -29,6 +32,7 @@ export function AuthForm({
   phoneEnabled?: boolean;
   nextPath?: string;
 }) {
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [message, setMessage] = useState<string>();
   const [phone, setPhone] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -94,16 +98,35 @@ export function AuthForm({
             type="email"
           />
         </label>
-        <label className="grid gap-1.5">
-          <span className="font-medium">{labels.password}</span>
-          <input
-            className="bg-background min-h-11 rounded-md border px-3 py-2"
-            minLength={8}
-            name="password"
-            required
-            type="password"
-          />
-        </label>
+        <div className="grid gap-1.5">
+          <label className="font-medium" htmlFor="auth-password">
+            {labels.password}
+          </label>
+          <div className="relative">
+            <input
+              className="bg-background min-h-11 w-full rounded-md border px-3 py-2 pe-12"
+              id="auth-password"
+              minLength={8}
+              name="password"
+              required
+              type={passwordVisible ? "text" : "password"}
+            />
+            {mode === "sign-in" ? (
+              <button
+                aria-label={passwordVisible ? labels.hidePassword : labels.showPassword}
+                className="text-muted-foreground focus-visible:outline-primary absolute inset-y-0 end-0 flex min-h-11 min-w-11 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
+                onClick={() => setPasswordVisible((visible) => !visible)}
+                type="button"
+              >
+                {passwordVisible ? (
+                  <EyeOff aria-hidden="true" size={20} />
+                ) : (
+                  <Eye aria-hidden="true" size={20} />
+                )}
+              </button>
+            ) : null}
+          </div>
+        </div>
         <button
           className="bg-primary text-primary-foreground min-h-11 rounded-md px-4 font-semibold disabled:opacity-60"
           disabled={pending}

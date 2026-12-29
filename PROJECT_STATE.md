@@ -5,6 +5,10 @@
 - Current branch: `main`
 - Branch starts at the checked-out hotel experience commit `5ab3deb`. No `develop` branch exists locally or on origin.
 
+## Sign-in password visibility
+
+- Sign-in offers a keyboard-accessible password visibility toggle with English, Dari, and Pashto labels. All 59 Vitest tests, lint, typecheck, production build, and `git diff --check` passed on unsupported Node 24. Browser and native-speaker checks remain pending.
+
 ## Account navigation
 
 - Authenticated desktop and mobile navigation links to Account; verified administrators also see Administration. Membership is checked server-side. Signed-in browser verification remains pending.
