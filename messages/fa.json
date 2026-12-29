@@ -305,6 +305,7 @@
   },
   "HotelStay": {
     "illustrativePhoto": "عکس نمونه",
+    "photoResized": "آماده‌شده برای وب",
     "priceAndRating": "قیمت و درجه‌بندی",
     "propertyRating": "{rating, number} ستاره",
     "searchHotels": "جستجوی اقامتگاه",

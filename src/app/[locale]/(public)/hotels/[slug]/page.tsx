@@ -60,6 +60,7 @@ export default async function HotelDetailPage({ params, searchParams }: PageProp
       ? selection.data
       : { checkIn: "", checkOut: "", guestCount: 1 };
   const pathname = `/${locale}/hotels/${hotel.slug}`;
+  const cover = hotel.images[0];
   const supabase = preview?.supabase ?? (await createClient());
   const [unavailable, user] = preview
     ? [null, null]
@@ -155,9 +156,31 @@ export default async function HotelDetailPage({ params, searchParams }: PageProp
           moreLabel={stayT("morePhotos")}
           compact
         />
-        {hotel.images[0]?.illustrative ? (
-          <figcaption className="text-muted-foreground mt-2 text-xs">
-            {stayT("illustrativePhoto")}
+        {cover?.illustrative || cover?.credit ? (
+          <figcaption className="text-muted-foreground mt-2 flex flex-wrap gap-x-2 text-sm">
+            {cover.illustrative ? (
+              <span>
+                {stayT("illustrativePhoto")}
+                {cover.credit ? ` · ${cover.alt}` : null}
+              </span>
+            ) : null}
+            {cover.credit ? (
+              <span>
+                <a className="underline" href={cover.credit.sourceUrl}>
+                  <bdi>{cover.credit.author}</bdi>
+                </a>
+                {cover.credit.license ? (
+                  <>
+                    {" · "}
+                    <a className="underline" href={cover.credit.license.url}>
+                      <bdi>{cover.credit.license.label}</bdi>
+                    </a>
+                  </>
+                ) : null}
+                {" · "}
+                {stayT("photoResized")}
+              </span>
+            ) : null}
           </figcaption>
         ) : null}
       </figure>

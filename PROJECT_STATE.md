@@ -1,14 +1,15 @@
 # Project State
 
 - Last updated: 2026-12-29
-- Current phase: Hotel discovery, booking, and administrator workflow update
-- Current branch: `feature/hotel-experience`
-- Feature branch starts from booking email removal at `148f845`. No `develop` branch exists locally or on origin.
+- Current phase: Verified Afghanistan hotel catalog and cover photos
+- Current branch: `feature/afghanistan-hotel-catalog`
+- Branch starts at the checked-out hotel experience commit `5ab3deb`. No `develop` branch exists locally or on origin.
 
 ## Delivered capabilities
 
 - The hotel directory has compact filters, locale-aware location selection, and price and rating cues. Hotel details show a localized calendar, estimated AFN stay total, favorites, and the booking intent is restored after sign-in or registration. Travelers can see the current status and rejection reasons and submit a review after checkout and completion.
 - The administrator can preview hotel drafts, edit existing amenities, manage photo descriptions, order and cover, manage date blocks, and confirm, reject or complete bookings. The app keeps one calendar per hotel and one confirmed stay per night. Hotel and photo metadata saves are atomic. The hotel workflow plan is in `.agent/plans/2026-12-29-hotel-experience.md`.
+- `supabase/afghanistan-hotel-catalog.sql` imports 20 verified hotel names across eight Afghan cities with 60 localized translations and four sourced property map pins. The import is transactional, preserves edits on rerun, and starts with drafts so an operator can verify rates, guest limits and availability. A disposable demo database can opt in to active listings at import.
 - Locale-prefixed English, Dari, and Pashto Next.js routes with RTL support.
 - Database-backed public hotel/attraction discovery, search, filters, signed images, maps, metadata, and sitemap/robots.
 - Request-to-book stays, account history, favorites, completed-stay reviews and contact inquiries.
@@ -18,7 +19,7 @@
 - A separate SQL Editor-safe expanded seed at `supabase/hosted-expanded-demo-seed.sql` can run independently or after the base seed. It adds five fictional demo accommodations, seven real Afghan attractions, ten province-scoped cities, fourteen amenities, five booking records across all states, two reviews, four favorites, and four inquiries. All listings include English, Dari, and Pashto content plus approximate map points; localized copy remains flagged for native-speaker review.
 - On-demand MapLibre detail maps use the free OpenFreeMap Positron style with localized controls, visible attribution, outage fallbacks, and an administrator coordinate picker. The style URL is configurable and no geocoding, routing, account, or API key is used.
 - The homepage now uses a project-generated optimized highlands hero inside a lightweight interactive 3D travel portal, real listing covers when administrators provide them, province links, restrained travel themes, and clearer section hierarchy. The portal adds pointer depth and a keyboard focus state while remaining static for touch and reduced-motion users. The traveler dashboard adds localized summary statistics, signed booking/favorite thumbnails, image failure fallbacks, and useful illustrated empty states without changing booking states or RLS.
-- Image-less listings now use the photographs in `public/images/extra-images` across discovery cards, detail galleries, favorites, and booking history. All 22 hosted-seed listings have explicit mappings, exact filename matches are preferred, all 21 supplied assets are used, future listings receive a stable deterministic photograph, and administrator-managed private Storage images remain authoritative. Illustrative hotel/place assignments use honest localized alternative text rather than claiming to depict fictional properties.
+- Image-less hotels in the local and hosted seeds and the new catalog use 13 credited WebP photographs under `public/images/hotel-catalog` across discovery, details, favorites, and booking history. Kabul Grand, Kabul Intercontinental, and Golden Star use verified property photographs. Other hotels use labeled photos of their locations. Administrator-managed private Storage photos take priority. Attraction fallback photos still use `public/images/extra-images`.
 - The product is branded as Khawas Tourism and Hotel Booking with an original transparent arch-and-mountain mark, matching favicon and metadata icons, and reusable localized wordmarks in the header and footer. English, Dari, and Pashto document titles use the localized full brand name; the symbol remains decorative inside an accessible labeled home link.
 - Global navigation now validates the Supabase user server-side. Anonymous visitors receive localized sign-in links; authenticated visitors receive localized desktop and mobile sign-out forms backed by the hardened Server Action, with pending and accessible failure feedback before a successful redirect to the localized home.
 - A site-wide light/dark theme system remaps the shared semantic tokens for public, authentication, account, administrator, form, status, footer, and map-control surfaces. The localized navigation toggle follows the operating-system preference until a visitor chooses a theme, then remembers that choice in browser storage and a one-year same-site cookie across routes and reloads.
@@ -32,6 +33,8 @@
 - `supabase/seed.sql` is local-only. A normal `supabase db push` does not include it.
 
 ## Validation status
+
+- Hotel catalog validation passed lint, typecheck, all 54 Vitest tests, the Turbopack production build, focused formatting, and `git diff --check`. A disposable PostgreSQL 18 instance with the migration chain and Supabase-compatible fixtures verified draft-only anonymous access, 20 hotel records, 60 translations, four property pins, preview visibility, and reruns that preserve administrator edits. Chrome passed 12 Playwright tests against the production build. The credential-gated account test skipped. All nine existing hosted demo hotel cards loaded the replacement images, and hotel photo captions and credit-link focus were checked at 320 px in English, Dari, and Pashto.
 
 - Hotel workflow validation passed strict TypeScript, ESLint, 52 Vitest tests, the Turbopack production build, and `git diff --check`. Installed Chrome passed 12 production-build Playwright tests. The credential-gated account test skipped. English, Dari and Pashto hotel detail pages fit at 320px, and desktop photos were visually reviewed.
 - PostgreSQL 18 with Supabase-compatible fixtures applied the migration chain and passed the hotel SQL assertions for admin authorization, atomic saves, image order and private storage, date-block changes, overlapping confirmation, rejection, checkout completion, review eligibility and favorites. The Supabase CLI and staging account credentials were unavailable, so the full Supabase harness and signed-in browser checks remain release gates.
@@ -69,4 +72,4 @@
 
 ## Next step
 
-Review the email retirement change, follow the existing-deployment steps in `docs/PROJECT_GUIDE.md`, and apply migration `20261229000100` during the next release.
+Run the Afghanistan hotel catalog import in the intended Supabase project and review the draft rates, guest limits, availability, and localized copy before publishing.

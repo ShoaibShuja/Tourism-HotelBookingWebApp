@@ -322,6 +322,7 @@
   },
   "HotelStay": {
     "illustrativePhoto": "Illustrative photo",
+    "photoResized": "Adapted for the web",
     "priceAndRating": "Price and rating",
     "propertyRating": "{rating, plural, one {# star} other {# stars}}",
     "searchHotels": "Find a stay",

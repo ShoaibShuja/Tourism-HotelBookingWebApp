@@ -6,6 +6,11 @@ export type CatalogImage = {
   alt: string;
   url: string | null;
   illustrative?: true;
+  credit?: {
+    author: string;
+    sourceUrl: string;
+    license?: { label: string; url: string };
+  };
 };
 
 export type CatalogLocation = {

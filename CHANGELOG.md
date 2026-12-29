@@ -8,6 +8,8 @@
 
 ### Added
 
+- Added a rerunnable catalog import with 20 real Afghan hotels, source references, and English, Dari, and Pashto copy. Imports are drafts by default for rate and inventory review.
+
 - Redesigned hotel search and detail pages, with a selectable availability calendar, stay estimate, saved hotels, and date and guest selection carried through authentication.
 - Added secure draft previews, localized photo metadata and ordering controls, editable date blocks, and clearer booking status and review flows. Migration `20261229000200` makes hotel saves atomic and tightens booking transitions.
 
@@ -23,6 +25,8 @@
 - Rebranded the product as Khawas Tourism and Hotel Booking with an original optimized arch-and-mountain logo, localized header/footer wordmarks, localized metadata titles, and matching browser icons.
 
 ### Fixed
+
+- Replaced miscellaneous hotel placeholders with credited WebP property and area photographs across hotel discovery, detail, favorites, and booking history.
 
 - Replaced the always-visible navigation sign-in link with session-aware localized sign-in/sign-out controls, including working Supabase sign-out, pending feedback, and an accessible failure state on desktop and mobile.
 - Fixed the hosted demo seed's booking-rate-limit failure, province-scoped city resolution, and favorite rerun conflicts in populated Supabase projects.

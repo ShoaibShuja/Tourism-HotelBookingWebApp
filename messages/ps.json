@@ -305,6 +305,7 @@
   },
   "HotelStay": {
     "illustrativePhoto": "بېلګه‌ییز انځور",
+    "photoResized": "د وېب لپاره چمتو شوی",
     "priceAndRating": "بیه او درجه",
     "propertyRating": "{rating, number} ستوري",
     "searchHotels": "استوګنځای ومومئ",

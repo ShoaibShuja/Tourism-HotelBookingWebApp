@@ -1,5 +1,6 @@
 import type { AppLocale } from "@/i18n/routing";
 import type { CatalogImage, CatalogKind } from "@/lib/catalog/types";
+import { getHotelPhoto } from "@/lib/catalog/hotel-photos";
 
 const IMAGE_ROOT = "/images/extra-images";
 
@@ -9,39 +10,6 @@ type ListingImageSet = {
 };
 
 const listingImages: Record<string, ListingImageSet> = {
-  "kabul-garden-residence-demo": {
-    exact: false,
-    files: ["ziarat-e-sakhi.jpg"],
-  },
-  "herat-old-city-guesthouse-demo": {
-    exact: false,
-    files: ["khajeh-abdullah-ansari.jpg"],
-  },
-  "bamyan-valley-lodge-demo": { exact: false, files: ["bamiyan 2.jpg"] },
-  "mazar-courtyard-inn-demo": {
-    exact: false,
-    files: ["blue-mosque (1).jpg"],
-  },
-  "kandahar-pomegranate-courtyard-expanded-demo": {
-    exact: false,
-    files: ["buzkashi-stadium.jpg"],
-  },
-  "jalalabad-riverside-guesthouse-expanded-demo": {
-    exact: false,
-    files: ["green-mosque.jpg"],
-  },
-  "ghazni-caravan-rest-expanded-demo": {
-    exact: false,
-    files: ["friday-mosque.jpg"],
-  },
-  "lashkar-gah-garden-inn-expanded-demo": {
-    exact: false,
-    files: ["khost-mosque.jpg"],
-  },
-  "samangan-mountain-guesthouse-expanded-demo": {
-    exact: false,
-    files: ["bibi-mahroo-hill-night.jpg"],
-  },
   "gardens-of-babur": {
     exact: true,
     files: ["garden-of-babur.jpg", "garden-of-babur 2.jpg"],
@@ -123,7 +91,18 @@ export function getListingFallbackImages(
   title: string | null,
   locale: AppLocale,
 ): CatalogImage[] {
-  const configured = listingImages[slug];
+  if (kind === "hotel") {
+    const photo = getHotelPhoto(slug, title, locale);
+    return [
+      photo ?? {
+        alt: illustrativeAlt[locale],
+        illustrative: true,
+        url: "/images/home/afghanistan-highlands.webp",
+      },
+    ];
+  }
+
+  const configured = Object.hasOwn(listingImages, slug) ? listingImages[slug] : undefined;
   const imageSet =
     configured ??
     ({
