@@ -4,7 +4,15 @@
 
 This is a three-language (`en`, `fa`, `ps`) website for finding Afghan hotels and attractions. Travelers can create an account, save favorites, request a stay, pay at the property, view booking history, review completed stays, and send an inquiry. One administrator manages the catalog, images, availability, bookings, and inquiries.
 
-It deliberately does **not** take payments, provide hotel-owner accounts, chat, currency conversion, dynamic prices, loyalty, a blog, or mobile apps.
+It does not take online payments or provide chat, currency conversion, dynamic prices, loyalty, a blog, or mobile apps. Business access is granted by an administrator after an offline subscription application.
+
+### Business accounts and hotel requests
+
+Apply migration `20261229000300` before deploying these pages. Signed-in users can apply under Account → Business account. The administrator reviews applications under Admin → Business account review, optionally sets an expiry date, and can activate or revoke access later. Subscription arrangements happen offline; the application collects no payment.
+
+Approved businesses can request creation of a hotel, management of an existing hotel, or changes to an assigned hotel. They provide written details; the administrator verifies management claims and uses the existing hotel editor to create or update the listing **before** marking the request approved. For a new hotel, select the created hotel when approving the request; this assigns the business to the hotel. Administrators retain publishing, image, availability, and booking decision controls. Businesses can see booking dates and statuses for their assigned hotels while access is active. Expiry dates end at 23:59:59 UTC on the selected date. A rejected or revoked applicant can apply again.
+
+The business interfaces and Dari/Pashto translations require staging and native-speaker review before release. Validate assignment, revocation, expiry, cross-user isolation, and booking visibility with test accounts; see `.agent/plans/2026-12-29-business-accounts.md`.
 
 ## 2. Folder guide
 

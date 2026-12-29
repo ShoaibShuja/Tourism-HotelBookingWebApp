@@ -1,8 +1,8 @@
 # Project State
 
 - Last updated: 2026-12-29
-- Current phase: Verified Afghanistan hotel catalog and cover photos
-- Current branch: `feature/afghanistan-hotel-catalog`
+- Current phase: Business account and hotel review staging validation
+- Current branch: `main`
 - Branch starts at the checked-out hotel experience commit `5ab3deb`. No `develop` branch exists locally or on origin.
 
 ## Delivered capabilities
@@ -72,6 +72,12 @@
 - Verify backups/restores and the production Auth flow, including confirmation and password reset.
 - Confirm and record production rights for the pre-existing `extra-images` assets, upload verified hotel and attraction cover photography through the administrator interface where appropriate, retain license records, and have the new Dari/Pashto interface and Khawas brand wording reviewed by native speakers.
 
+## Business accounts
+
+- Migration `20261229000300` and localized account and administrator pages add offline applications, active/expired/revoked business access, hotel claim and written change requests, administrator review, and assigned-hotel booking visibility. Hotel changes are applied manually by the administrator before approval; no online payment is taken.
+- PostgreSQL 18 with a minimal Supabase-like fixture passed migration execution and checks for self-grant denial, unassigned change denial, assignment, scoped booking reads, and revocation. The Supabase CLI was unavailable; the complete migration chain, new pgTAP test, real storage/Auth/RLS behavior and signed-in browser workflows still require a test Supabase project. Native-speaker review of Dari and Pashto remains required.
+- Lint, typecheck, 54 existing Vitest tests and the production build passed on unsupported Node 24. Playwright using installed Chrome with one worker: nine passed, two failed (theme-toggle state and selected calendar day), and two skipped for missing test inputs. The default browser binary was unavailable.
+
 ## Next step
 
-Run the Afghanistan hotel catalog import in the intended Supabase project and review the draft rates, guest limits, availability, and localized copy before publishing.
+Run the business migration and database tests in an isolated test Supabase project, then verify signed-in application, administrator review, hotel requests, booking visibility, revocation and expiry in all locales before release.

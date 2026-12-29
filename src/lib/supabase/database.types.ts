@@ -9,6 +9,72 @@ type Json =
 export type Database = {
   public: {
     Tables: {
+      business_applications: {
+        Row: {
+          id: string;
+          user_id: string;
+          business_name: string;
+          contact_details: string;
+          notes: string;
+          status: string;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          business_name: string;
+          contact_details: string;
+          notes?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      business_accounts: {
+        Row: {
+          user_id: string;
+          active: boolean;
+          expires_at: string | null;
+          updated_by: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      business_hotel_assignments: {
+        Row: {
+          user_id: string;
+          hotel_id: string;
+          assigned_by: string;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      business_hotel_requests: {
+        Row: {
+          id: string;
+          user_id: string;
+          hotel_id: string | null;
+          request_type: string;
+          details: string;
+          status: string;
+          review_note: string;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          hotel_id: string | null;
+          request_type: string;
+          details: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;
@@ -352,6 +418,23 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      review_business_application: {
+        Args: { p_id: string; p_approve: boolean; p_expires_at?: string | null };
+        Returns: undefined;
+      };
+      set_business_access: {
+        Args: { p_user_id: string; p_active: boolean; p_expires_at?: string | null };
+        Returns: undefined;
+      };
+      review_business_hotel_request: {
+        Args: {
+          p_id: string;
+          p_approve: boolean;
+          p_note?: string;
+          p_created_hotel_id?: string | null;
+        };
+        Returns: undefined;
+      };
       save_hotel: {
         Args: {
           p_id: string | null;

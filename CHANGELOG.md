@@ -8,6 +8,8 @@
 
 ### Added
 
+- Added offline business applications, administrator-controlled access with optional expiry, hotel management and change requests, and assigned-hotel booking visibility. Administrators apply hotel changes manually before recording approval. Migration `20261229000300` requires staging validation before release.
+
 - Added a rerunnable catalog import with 20 real Afghan hotels, source references, and English, Dari, and Pashto copy. Imports are drafts by default for rate and inventory review.
 
 - Redesigned hotel search and detail pages, with a selectable availability calendar, stay estimate, saved hotels, and date and guest selection carried through authentication.
@@ -49,6 +51,10 @@
 
 - Phone OTP is hidden unless the deployment explicitly enables it after SMS-provider acceptance testing.
 - Documented the phone-auth prerequisites and database policy test command required before release.
+
+### Added
+
+- Added offline business applications, administrator-controlled access with optional expiry, hotel management and change requests, and assigned-hotel booking visibility. Administrators apply hotel changes manually before recording approval. Migration `20261229000300` requires staging validation before release.
 
 ### Added
 

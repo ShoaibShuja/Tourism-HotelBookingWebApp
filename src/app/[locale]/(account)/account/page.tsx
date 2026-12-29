@@ -78,6 +78,12 @@ export default async function AccountPage({
             >
               {favoritesText("title")}
             </Link>
+            <Link
+              className="bg-surface inline-flex min-h-11 items-center rounded-md border px-4 font-medium"
+              href={`/${locale}/account/business`}
+            >
+              {(await getTranslations("Business"))("title")}
+            </Link>
             <form action={signOut.bind(null, locale)}>
               <button
                 className="hover:border-cultural min-h-11 rounded-md border px-4 font-medium transition-colors"
