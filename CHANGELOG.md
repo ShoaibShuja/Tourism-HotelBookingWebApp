@@ -26,6 +26,8 @@
 
 ### Fixed
 
+- Made the Afghanistan hotel catalog import a single SQL statement so its temporary tables remain available throughout execution in the Supabase SQL Editor.
+
 - Replaced miscellaneous hotel placeholders with credited WebP property and area photographs across hotel discovery, detail, favorites, and booking history.
 
 - Replaced the always-visible navigation sign-in link with session-aware localized sign-in/sign-out controls, including working Supabase sign-out, pending feedback, and an accessible failure state on desktop and mobile.

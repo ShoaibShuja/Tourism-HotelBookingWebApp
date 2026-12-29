@@ -34,6 +34,8 @@
 
 ## Validation status
 
+- The hotel catalog import now runs as one SQL statement, keeping its temporary tables in scope. PostgreSQL 18 executed it twice successfully against the existing draft catalog.
+
 - Hotel catalog validation passed lint, typecheck, all 54 Vitest tests, the Turbopack production build, focused formatting, and `git diff --check`. A disposable PostgreSQL 18 instance with the migration chain and Supabase-compatible fixtures verified draft-only anonymous access, 20 hotel records, 60 translations, four property pins, preview visibility, and reruns that preserve administrator edits. Chrome passed 12 Playwright tests against the production build. The credential-gated account test skipped. All nine existing hosted demo hotel cards loaded the replacement images, and hotel photo captions and credit-link focus were checked at 320 px in English, Dari, and Pashto.
 
 - Hotel workflow validation passed strict TypeScript, ESLint, 52 Vitest tests, the Turbopack production build, and `git diff --check`. Installed Chrome passed 12 production-build Playwright tests. The credential-gated account test skipped. English, Dari and Pashto hotel detail pages fit at 320px, and desktop photos were visually reviewed.

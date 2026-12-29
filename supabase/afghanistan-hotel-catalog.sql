@@ -1,11 +1,12 @@
 -- Run the whole file in the Supabase SQL Editor after migrations, or via psql.
 -- The property names, cities and summaries are sourced in docs/PROJECT_GUIDE.md.
 -- Dari and Pashto wording should receive native-speaker review.
-begin;
+do $catalog$
+begin
 
 -- Use 'on' only in a disposable demo database to make the new rows visible publicly.
 -- Drafts are the safe default. The 1,000 AFN rate and two-guest limit are fixtures.
-set local khawas.preview_hotel_catalog = 'off';
+perform set_config('khawas.preview_hotel_catalog', 'off', true);
 
 create temporary table afghan_hotel_cities (
   province_slug text not null,
@@ -165,4 +166,5 @@ cross join lateral (values
   ('ps', h.title_ps, h.summary_ps, 'اوسنۍ بیه، د مېلمنو مجاز شمېر او د خونو شتون له هوټل څخه مخامخ وپوښتئ. په دې مخکتنه کې بیه او د مېلمنو شمېر بېلګې دي.', 'هوټل')
 ) as copy(locale, title, summary, description, category);
 
-commit;
+end
+$catalog$;
