@@ -212,3 +212,7 @@ When a typed Supabase query switches between related tables, keep each table pai
 | Deployment preparation | Production validation and beginner operating runbooks.                                 |
 
 **Callback**: the URL that finishes email confirmation or password recovery. **Migration**: a versioned database change. **RLS**: database rules that decide which rows a person may access. **Preview deployment**: a private Vercel build for checking a branch before production.
+
+### Administrator-created accounts
+
+After applying migration `20261229000400`, configure `SUPABASE_SERVICE_ROLE_KEY` only on the server. An administrator can create a regular or business account in Account settings. The supplied email is marked confirmed and the administrator must share the password securely. If business access and cleanup both fail, remove or resolve the partially created user in Supabase Auth. Test this flow in a staging project before deployment; Dari and Pashto copy needs native-speaker review.

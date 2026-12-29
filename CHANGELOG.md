@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added administrator account creation in settings with regular or business access. Requires migration `20261229000400` and server-only Supabase service role key.
+
 - Add a localized password visibility control to sign-in.
 
 - Show account navigation for signed-in users and administration navigation for administrators.

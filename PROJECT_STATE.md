@@ -5,6 +5,10 @@
 - Current branch: `main`
 - Branch starts at the checked-out hotel experience commit `5ab3deb`. No `develop` branch exists locally or on origin.
 
+## Administrator account creation
+
+- Administrators can create regular or active business accounts in settings. Apply migration `20261229000400` and configure the server-only `SUPABASE_SERVICE_ROLE_KEY`; new email addresses are treated as confirmed and passwords must be shared securely. Business grant failures attempt Auth user cleanup; a cleanup failure is reported for operator intervention. Lint, typecheck, 63 Vitest tests and the production build passed on unsupported Node 24. Signed-in browser, native-speaker and Supabase integration checks remain pending.
+
 ## Sign-in password visibility
 
 - Sign-in offers a keyboard-accessible password visibility toggle with English, Dari, and Pashto labels. All 59 Vitest tests, lint, typecheck, production build, and `git diff --check` passed on unsupported Node 24. Browser and native-speaker checks remain pending.

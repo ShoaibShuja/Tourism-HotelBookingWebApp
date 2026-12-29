@@ -483,6 +483,18 @@
     "businessLink": "Business account",
     "travelerHelp": "Manage your saved places or apply for business access.",
     "travelerLink": "Saved places",
-    "applyBusiness": "Apply for business access"
+    "applyBusiness": "Apply for business access",
+    "createAccount": "Create account",
+    "createHelp": "The email is marked as confirmed. Share the password securely with the account holder.",
+    "newName": "Display name",
+    "newEmail": "Email",
+    "newPassword": "Password (at least 8 characters)",
+    "accountType": "Account type",
+    "regular": "Regular account",
+    "result_created": "Account created.",
+    "result_invalid": "Check the account details and try again.",
+    "result_unavailable": "Account creation is not configured. Contact the site operator.",
+    "result_failed": "Account could not be created. Check the details or try again.",
+    "result_partial": "The account was created but business access and automatic cleanup failed. Contact the site operator."
   }
 }

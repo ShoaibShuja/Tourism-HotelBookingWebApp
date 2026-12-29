@@ -422,6 +422,10 @@ export type Database = {
         Args: { p_id: string; p_approve: boolean; p_expires_at?: string | null };
         Returns: undefined;
       };
+      grant_new_business_account: {
+        Args: { p_user_id: string };
+        Returns: undefined;
+      };
       set_business_access: {
         Args: { p_user_id: string; p_active: boolean; p_expires_at?: string | null };
         Returns: undefined;

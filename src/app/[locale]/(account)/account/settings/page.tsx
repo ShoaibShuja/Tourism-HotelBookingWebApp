@@ -1,3 +1,4 @@
+import { createAccount } from "@/app/actions/create-account";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ProfileForm } from "@/components/booking/profile-form";
@@ -10,10 +11,13 @@ export const dynamic = "force-dynamic";
 
 export default async function SettingsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: AppLocale }>;
+  searchParams: Promise<{ accountResult?: string }>;
 }) {
   const { locale } = await params;
+  const { accountResult } = await searchParams;
   setRequestLocale(locale);
   const [{ supabase, user }, t, account, common, nav] = await Promise.all([
     requireUser(locale),
@@ -53,6 +57,71 @@ export default async function SettingsPage({
       <h1 className="mt-5 text-3xl font-semibold">{t("title")}</h1>
       <p className="text-muted-foreground mt-2">{t(role)}</p>
       <div className="mt-8 grid gap-8">
+        {role === "admin" && (
+          <section
+            aria-labelledby="create-account"
+            className="bg-surface rounded-xl border p-5"
+          >
+            <h2 id="create-account" className="text-xl font-semibold">
+              {t("createAccount")}
+            </h2>
+            <p className="text-muted-foreground my-3 text-sm">{t("createHelp")}</p>
+            {accountResult &&
+              ["created", "invalid", "unavailable", "failed", "partial"].includes(
+                accountResult,
+              ) && (
+                <p role="status" className="my-3">
+                  {t(`result_${accountResult}`)}
+                </p>
+              )}
+            <form action={createAccount.bind(null, locale)} className="grid gap-4">
+              <label className="grid gap-1">
+                {t("newName")}
+                <input
+                  className="bg-background rounded border p-2"
+                  name="name"
+                  required
+                  maxLength={120}
+                />
+              </label>
+              <label className="grid gap-1">
+                {t("newEmail")}
+                <input
+                  className="bg-background rounded border p-2"
+                  name="email"
+                  type="email"
+                  required
+                  maxLength={254}
+                />
+              </label>
+              <label className="grid gap-1">
+                {t("newPassword")}
+                <input
+                  className="bg-background rounded border p-2"
+                  name="password"
+                  type="password"
+                  required
+                  minLength={8}
+                  maxLength={72}
+                  autoComplete="new-password"
+                />
+              </label>
+              <label className="grid gap-1">
+                {t("accountType")}
+                <select className="bg-background rounded border p-2" name="type">
+                  <option value="regular">{t("regular")}</option>
+                  <option value="business">{t("business")}</option>
+                </select>
+              </label>
+              <button
+                className="bg-primary text-primary-foreground min-h-11 rounded px-4 font-semibold"
+                type="submit"
+              >
+                {t("createAccount")}
+              </button>
+            </form>
+          </section>
+        )}
         <section
           aria-labelledby="settings-profile"
           className="bg-surface rounded-xl border p-5"
