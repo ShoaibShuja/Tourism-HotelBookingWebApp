@@ -27,6 +27,9 @@ export default async function AdminPage({
       <p className="eyebrow">{t("title")}</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">{t("title")}</h1>
       <nav className="mt-6 flex flex-wrap gap-3 text-sm font-semibold">
+        <Link href={`/${locale}/account/settings`}>
+          {(await getTranslations("Settings"))("title")}
+        </Link>
         <Link href={`/${locale}/admin/business`}>
           {(await getTranslations("Business"))("adminTitle")}
         </Link>

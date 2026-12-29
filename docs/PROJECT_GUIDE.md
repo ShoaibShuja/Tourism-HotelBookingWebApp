@@ -44,14 +44,14 @@ For a local database, install the Supabase CLI, run `supabase start`, then `supa
 
 Set public values in Vercel for **Production and Preview**. Never commit `.env.local` or real values.
 
-| Variable                               | Visibility                           | Where it comes from                           | Use                                                                            |
-| -------------------------------------- | ------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_SITE_URL`                 | Public, optional on Vercel           | Final custom HTTPS domain                     | Overrides the Vercel-generated URL for canonical URLs, sitemap, and robots.    |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Public                               | Supabase Dashboard: Connect or Settings > API | Browser/server connection to this project.                                     |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public                               | Supabase Dashboard: Connect or Settings > API | Browser/server public API access.                                              |
-| `NEXT_PUBLIC_PHONE_AUTH_ENABLED`       | Public                               | Set `true` only after SMS acceptance          | Keeps phone OTP hidden unless the configured provider is ready for production. |
-| `NEXT_PUBLIC_MAP_STYLE_URL`            | Public, optional                     | OpenFreeMap or compatible style URL           | Overrides the free OpenFreeMap Positron style used by interactive maps.        |
-| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`   | Server-only, optional                | Generate once                                 | Needed only for multiple self-hosted Next.js instances, not normal Vercel use. |
+| Variable                               | Visibility                 | Where it comes from                           | Use                                                                            |
+| -------------------------------------- | -------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`                 | Public, optional on Vercel | Final custom HTTPS domain                     | Overrides the Vercel-generated URL for canonical URLs, sitemap, and robots.    |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Public                     | Supabase Dashboard: Connect or Settings > API | Browser/server connection to this project.                                     |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public                     | Supabase Dashboard: Connect or Settings > API | Browser/server public API access.                                              |
+| `NEXT_PUBLIC_PHONE_AUTH_ENABLED`       | Public                     | Set `true` only after SMS acceptance          | Keeps phone OTP hidden unless the configured provider is ready for production. |
+| `NEXT_PUBLIC_MAP_STYLE_URL`            | Public, optional           | OpenFreeMap or compatible style URL           | Overrides the free OpenFreeMap Positron style used by interactive maps.        |
+| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`   | Server-only, optional      | Generate once                                 | Needed only for multiple self-hosted Next.js instances, not normal Vercel use. |
 
 Production builds require the two public Supabase values. Until a custom domain exists, canonical URLs use Vercel's generated production URL. Set `NEXT_PUBLIC_SITE_URL` only after adding the custom HTTPS domain.
 
@@ -133,6 +133,10 @@ Create the first administrator only in the production SQL Editor for an existing
 
 ## 9. Daily operation
 
+### Account settings
+
+Open Account → Account settings, or use the settings link on the administrator dashboard. All signed-in accounts can edit their profile and browser theme. Administrators see business review access; active businesses see their business account and hotel requests; travelers see saved places and the business application. Business expiry or revocation returns the page to traveler options. The theme is stored in the current browser. Dari and Pashto wording requires native-speaker review.
+
 ### Travelers
 
 Choose a language and filter the hotel directory by name, location, price or stars. On a hotel’s detail page, select dates in the calendar or enter them directly, then choose the guest count. Sign-in and registration return you to the selected stay. The estimated total uses the listed nightly price. Submit the request and follow its status in Account. Confirmed stays are paid at the property. Travelers can save hotels, review completed stays and use Contact for questions. The global navigation validates the Supabase session on the server: anonymous visitors see Sign in, while authenticated visitors see a localized Sign out form on desktop and mobile. A successful sign-out clears the Auth session and returns to the localized home; failures remain on the current page with an accessible localized error.
@@ -173,7 +177,7 @@ Light and dark palettes are paired semantic-token sets in `src/app/globals.css`.
 | Database backup          | Enable and verify the plan’s point-in-time/daily backup capability before launch. Periodically test restore into a separate project.                                                                                                                |
 | Storage backup           | Private bucket files are not covered by a SQL-only export. Schedule a secure object copy/export and test restoring a sample image plus its database reference.                                                                                      |
 | Dependency updates       | Create a branch, update with pnpm, review lockfile and release notes, run all checks, deploy Preview, then merge. Apply security updates promptly.                                                                                                  |
-| Basic security           | Review administrators, Auth redirect URLs, Vercel and Supabase access, DNS, and secrets quarterly. Rotate secrets after staff changes or suspected exposure.                                                               |
+| Basic security           | Review administrators, Auth redirect URLs, Vercel and Supabase access, DNS, and secrets quarterly. Rotate secrets after staff changes or suspected exposure.                                                                                        |
 
 ## 11. Checks and common problems
 
@@ -181,15 +185,15 @@ Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm supabase:db:test`, `pnpm t
 
 When a typed Supabase query switches between related tables, keep each table paired with its literal foreign-key column inside the same narrowed branch. Independent table and column unions can fail the production TypeScript check even when both runtime combinations are valid.
 
-| Problem                                         | Likely fix                                                                                                      |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Build says a public production value is missing | Add both required public Supabase values in the relevant Vercel environment and redeploy.                       |
-| Public pages report `is_administrator` denied   | Apply all migrations; RLS requires the narrowly scoped grants in migration `20260717000800`.                    |
-| Auth email returns to the wrong page            | Correct Site URL and allowed `/auth/callback` URLs in Supabase.                                                 |
-| `/en/admin` redirects to Account                | The signed-in user is not in `administrator_users`; grant safely through the SQL Editor.                        |
+| Problem                                         | Likely fix                                                                                                             |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Build says a public production value is missing | Add both required public Supabase values in the relevant Vercel environment and redeploy.                              |
+| Public pages report `is_administrator` denied   | Apply all migrations; RLS requires the narrowly scoped grants in migration `20260717000800`.                           |
+| Auth email returns to the wrong page            | Correct Site URL and allowed `/auth/callback` URLs in Supabase.                                                        |
+| `/en/admin` redirects to Account                | The signed-in user is not in `administrator_users`; grant safely through the SQL Editor.                               |
 | Image upload fails                              | Check administrator membership, private bucket policies, the 4 MB form limit, image format, and required path pattern. |
-| Map is empty                                    | Add valid latitude and longitude; OpenStreetMap needs no key.                                                   |
-| Local build fails on Node 24                    | Use Node 22; the local Next Intl SWC plugin is not compatible with the recorded Node 24 environment.            |
+| Map is empty                                    | Add valid latitude and longitude; OpenStreetMap needs no key.                                                          |
+| Local build fails on Node 24                    | Use Node 22; the local Next Intl SWC plugin is not compatible with the recorded Node 24 environment.                   |
 
 ## 12. Phase history and glossary
 
@@ -198,7 +202,7 @@ When a typed Supabase query switches between related tables, keep each table pai
 | Foundation             | Locale-aware Next.js, Supabase schema/RLS, storage, and local seed scaffolding.        |
 | Discovery              | Database-backed localized catalog, search, filters, maps, gallery, and SEO.            |
 | Booking and admin      | Request-to-book, booking states, secure management, availability, and dashboard.       |
-| Trust                  | Favorites, completed-stay reviews, and contact inquiries.               |
+| Trust                  | Favorites, completed-stay reviews, and contact inquiries.                              |
 | Hardening              | CI, headers, robots/sitemap, upload limits, booking throttle, and recovery safeguards. |
 | Deployment preparation | Production validation and beginner operating runbooks.                                 |
 

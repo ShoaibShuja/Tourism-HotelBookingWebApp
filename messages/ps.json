@@ -204,7 +204,8 @@
     "requestReceived": "غوښتنه ترلاسه شوه",
     "requestReceivedText": "ستاسو غوښتنه د ارزونې په تمه ده. د حالت په بدلېدو به خبر درکړو.",
     "returnToBookings": "خپلو غوښتنو ته ستنېدل",
-    "returnToAccount": "خپل حساب ته ستنېدل"
+    "returnToAccount": "خپل حساب ته ستنېدل",
+    "profileInvalidName": "د ښودلو نوم له ۱ تر ۱۲۰ تورو پورې ولیکئ."
   },
   "Admin": {
     "administratorRequired": "د مدیر اجازه اړینه ده.",
@@ -447,5 +448,22 @@
     "bookings": "د هوټل بکینګونه",
     "confirmed": "تایید شوی",
     "completed": "بشپړ شوی"
+  },
+  "Settings": {
+    "title": "د حساب امستنې",
+    "back": "بېرته",
+    "admin": "د مدیر حساب",
+    "business": "سوداګریز حساب",
+    "traveler": "د مسافر حساب",
+    "appearance": "بڼه",
+    "appearanceHelp": "د دې براوزر لپاره رنګ غوره کړئ.",
+    "roleHeading": "ستاسو حساب",
+    "adminHelp": "سوداګریز غوښتنلیکونه او لاسرسی د مدیریت له برخې اداره کړئ.",
+    "adminLink": "د سوداګریزو حسابونو ارزونه",
+    "businessHelp": "خپل سوداګریز لاسرسی او د هوټل غوښتنې اداره کړئ.",
+    "businessLink": "سوداګریز حساب",
+    "travelerHelp": "خپل خوندي شوي ځایونه اداره کړئ یا د سوداګریز لاسرسي غوښتنه وکړئ.",
+    "travelerLink": "خوندي شوي ځایونه",
+    "applyBusiness": "د سوداګریز لاسرسي غوښتنه"
   }
 }

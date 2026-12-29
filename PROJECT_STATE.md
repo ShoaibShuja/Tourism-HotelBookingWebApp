@@ -5,6 +5,10 @@
 - Current branch: `main`
 - Branch starts at the checked-out hotel experience commit `5ab3deb`. No `develop` branch exists locally or on origin.
 
+## Account settings
+
+- Localized Account settings provides profile and browser appearance controls, plus role-specific links for administrators, active businesses, and travelers. Expired or revoked business accounts use traveler settings; permissions remain governed by RLS. Signed-in role and RTL browser verification still requires test accounts. Dari and Pashto text needs native-speaker review.
+
 ## Delivered capabilities
 
 - The hotel directory has compact filters, locale-aware location selection, and price and rating cues. Hotel details show a localized calendar, estimated AFN stay total, favorites, and the booking intent is restored after sign-in or registration. Travelers can see the current status and rejection reasons and submit a review after checkout and completion.

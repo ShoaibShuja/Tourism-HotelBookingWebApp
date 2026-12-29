@@ -84,6 +84,12 @@ export default async function AccountPage({
             >
               {(await getTranslations("Business"))("title")}
             </Link>
+            <Link
+              className="bg-surface inline-flex min-h-11 items-center rounded-md border px-4 font-medium"
+              href={`/${locale}/account/settings`}
+            >
+              {(await getTranslations("Settings"))("title")}
+            </Link>
             <form action={signOut.bind(null, locale)}>
               <button
                 className="hover:border-cultural min-h-11 rounded-md border px-4 font-medium transition-colors"
@@ -227,6 +233,7 @@ export default async function AccountPage({
                   saving: common("loading"),
                   saved: t("profileSaved"),
                   failed: t("profileFailed"),
+                  invalidName: t("profileInvalidName"),
                   english: t("english"),
                   dari: t("dari"),
                   pashto: t("pashto"),

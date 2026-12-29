@@ -221,7 +221,8 @@
     "requestReceived": "Request received",
     "requestReceivedText": "Your request is pending review. We will notify you when its status changes.",
     "returnToBookings": "Return to your bookings",
-    "returnToAccount": "Return to your account"
+    "returnToAccount": "Return to your account",
+    "profileInvalidName": "Enter a display name of 1 to 120 characters."
   },
   "Admin": {
     "administratorRequired": "Administrator permission is required.",
@@ -464,5 +465,22 @@
     "bookings": "Hotel bookings",
     "confirmed": "Confirmed",
     "completed": "Completed"
+  },
+  "Settings": {
+    "title": "Account settings",
+    "back": "Back",
+    "admin": "Administrator account",
+    "business": "Business account",
+    "traveler": "Traveler account",
+    "appearance": "Appearance",
+    "appearanceHelp": "Choose the color theme for this browser.",
+    "roleHeading": "Your account",
+    "adminHelp": "Manage business applications and access from the administrator dashboard.",
+    "adminLink": "Business account review",
+    "businessHelp": "Manage your business access and hotel requests.",
+    "businessLink": "Business account",
+    "travelerHelp": "Manage your saved places or apply for business access.",
+    "travelerLink": "Saved places",
+    "applyBusiness": "Apply for business access"
   }
 }

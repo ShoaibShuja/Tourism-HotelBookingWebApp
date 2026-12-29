@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add localized role-aware account settings with profile, appearance and relevant account links.
+
+## Unreleased
+
 ### Removed
 
 - Removed automatic booking request and status emails, the scheduled sender, and its environment settings. Migration `20261229000100` removes the email delivery queue and its history. Travelers continue to see booking status in their accounts, and Supabase Auth handles confirmation and password reset.
