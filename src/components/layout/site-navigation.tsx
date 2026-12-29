@@ -13,10 +13,12 @@ const localeNames: Record<AppLocale, string> = { en: "English", fa: "دری", ps
 
 export function SiteNavigation({
   authenticated,
+  administrator,
   locale,
   labels,
 }: {
   authenticated: boolean;
+  administrator: boolean;
   locale: AppLocale;
   labels: Record<string, string>;
 }) {
@@ -28,6 +30,8 @@ export function SiteNavigation({
     ["hotels", labels.hotels],
     ["attractions", labels.attractions],
     ["contact", labels.contact],
+    ...(authenticated ? [["account", labels.account] as const] : []),
+    ...(authenticated && administrator ? [["admin", labels.admin] as const] : []),
   ] as const;
   const themeLabels = {
     dark: labels.useDarkTheme,

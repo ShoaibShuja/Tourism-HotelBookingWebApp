@@ -135,6 +135,9 @@ Create the first administrator only in the production SQL Editor for an existing
 
 ### Account settings
 
+Signed-in users can open Account from desktop or mobile navigation. Administrators also see an Administration link.
+
+
 Open Account → Account settings, or use the settings link on the administrator dashboard. All signed-in accounts can edit their profile and browser theme. Administrators see business review access; active businesses see their business account and hotel requests; travelers see saved places and the business application. Business expiry or revocation returns the page to traveler options. The theme is stored in the current browser. Dari and Pashto wording requires native-speaker review.
 
 ### Travelers

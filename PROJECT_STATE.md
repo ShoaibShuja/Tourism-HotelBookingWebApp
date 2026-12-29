@@ -5,6 +5,10 @@
 - Current branch: `main`
 - Branch starts at the checked-out hotel experience commit `5ab3deb`. No `develop` branch exists locally or on origin.
 
+## Account navigation
+
+- Authenticated desktop and mobile navigation links to Account; verified administrators also see Administration. Membership is checked server-side. Signed-in browser verification remains pending.
+
 ## Account settings
 
 - Localized Account settings provides profile and browser appearance controls, plus role-specific links for administrators, active businesses, and travelers. Expired or revoked business accounts use traveler settings; permissions remain governed by RLS. Signed-in role and RTL browser verification still requires test accounts. Dari and Pashto text needs native-speaker review.

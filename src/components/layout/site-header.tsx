@@ -4,29 +4,35 @@ import type { AppLocale } from "@/i18n/routing";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
-async function hasAuthenticatedUser() {
-  if (!isSupabaseConfigured()) return false;
-
+async function getNavigationAccess() {
+  if (!isSupabaseConfigured()) return { authenticated: false, administrator: false };
   try {
     const supabase = await createClient();
     const {
       data: { user },
       error,
     } = await supabase.auth.getUser();
-    return !error && Boolean(user);
+    if (error || !user) return { authenticated: false, administrator: false };
+    const { data, error: roleError } = await supabase
+      .from("administrator_users")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    return { authenticated: true, administrator: !roleError && !!data };
   } catch {
-    return false;
+    return { authenticated: false, administrator: false };
   }
 }
 
 export async function SiteHeader({ locale }: { locale: AppLocale }) {
-  const [t, authenticated] = await Promise.all([
+  const [t, access] = await Promise.all([
     getTranslations("Navigation"),
-    hasAuthenticatedUser(),
+    getNavigationAccess(),
   ]);
   return (
     <SiteNavigation
-      authenticated={authenticated}
+      authenticated={access.authenticated}
+      administrator={access.administrator}
       locale={locale}
       labels={{
         label: t("label"),
@@ -36,6 +42,8 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
         hotels: t("hotels"),
         attractions: t("attractions"),
         contact: t("contact"),
+        account: t("account"),
+        admin: t("admin"),
         signIn: t("signIn"),
         signOut: t("signOut"),
         signingOut: t("signingOut"),
