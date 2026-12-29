@@ -45,13 +45,14 @@ export function AuthForm({
             email,
             password,
             options: {
-              emailRedirectTo: `${window.location.origin}/auth/callback?next=/${locale}/account`,
+              emailRedirectTo: `${window.location.origin}/auth/callback?${new URLSearchParams({ next: nextPath })}`,
             },
           })
         : await client.auth.signInWithPassword({ email, password });
     setPending(false);
     setMessage(result.error ? labels.error : mode === "sign-up" ? labels.resetSent : "");
-    if (!result.error && mode === "sign-in") window.location.assign(nextPath);
+    if (!result.error && (mode === "sign-in" || result.data.session))
+      window.location.assign(nextPath);
   }
   async function phoneSubmit(formData: FormData) {
     setPending(true);
@@ -118,36 +119,38 @@ export function AuthForm({
       >
         {labels.reset}
       </button>
-      {phoneEnabled ? <form action={phoneSubmit} className="grid gap-3 border-t pt-5">
-        <label className="grid gap-1.5">
-          <span className="font-medium">{labels.phone}</span>
-          <input
-            className="bg-background min-h-11 rounded-md border px-3 py-2"
-            onChange={(event) => setPhone(event.target.value)}
-            required
-            type="tel"
-            value={phone}
-          />
-        </label>
-        {otpSent ? (
+      {phoneEnabled ? (
+        <form action={phoneSubmit} className="grid gap-3 border-t pt-5">
           <label className="grid gap-1.5">
-            <span className="font-medium">{labels.otp}</span>
+            <span className="font-medium">{labels.phone}</span>
             <input
               className="bg-background min-h-11 rounded-md border px-3 py-2"
-              inputMode="numeric"
-              name="otp"
+              onChange={(event) => setPhone(event.target.value)}
               required
+              type="tel"
+              value={phone}
             />
           </label>
-        ) : null}
-        <button
-          className="min-h-11 rounded-md border px-4 font-semibold disabled:opacity-60"
-          disabled={pending}
-          type="submit"
-        >
-          {otpSent ? labels.verify : labels.phoneSubmit}
-        </button>
-      </form> : null}
+          {otpSent ? (
+            <label className="grid gap-1.5">
+              <span className="font-medium">{labels.otp}</span>
+              <input
+                className="bg-background min-h-11 rounded-md border px-3 py-2"
+                inputMode="numeric"
+                name="otp"
+                required
+              />
+            </label>
+          ) : null}
+          <button
+            className="min-h-11 rounded-md border px-4 font-semibold disabled:opacity-60"
+            disabled={pending}
+            type="submit"
+          >
+            {otpSent ? labels.verify : labels.phoneSubmit}
+          </button>
+        </form>
+      ) : null}
       {message ? (
         <p aria-live="polite" className="text-muted-foreground text-sm">
           {message}

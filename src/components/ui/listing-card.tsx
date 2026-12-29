@@ -10,11 +10,15 @@ export function ListingCard({
   locale,
   labels,
   headingLevel = 2,
+  directoryRating,
+  imageNote,
 }: {
   listing: CatalogCard;
   locale: AppLocale;
   labels: { from: string; perNight: string; reviews: string; noReviews: string };
   headingLevel?: 2 | 3;
+  directoryRating?: string;
+  imageNote?: string;
 }) {
   const isHotel = listing.kind === "hotel";
   const Heading = headingLevel === 3 ? "h3" : "h2";
@@ -22,7 +26,7 @@ export function ListingCard({
   return (
     <article className="bg-surface hover:border-accent group relative flex h-full flex-col overflow-hidden rounded-xl border transition-colors">
       <div
-        className={`relative overflow-hidden ${isHotel ? "aspect-[4/3]" : "aspect-[3/2]"}`}
+        className={`bg-surface-muted relative overflow-hidden ${isHotel && !directoryRating ? "aspect-[4/3]" : "aspect-[3/2]"}`}
       >
         <ResilientImage
           alt={listing.image?.alt ?? ""}
@@ -32,6 +36,16 @@ export function ListingCard({
           sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1279px) 50vw, 33vw"
           src={listing.image?.url}
         />
+        {imageNote ? (
+          <span className="bg-surface text-muted-foreground absolute end-2 bottom-2 rounded-md px-2 py-1 text-xs">
+            {imageNote}
+          </span>
+        ) : null}
+        {directoryRating ? (
+          <span className="bg-surface text-foreground absolute start-3 top-3 rounded-md px-2 py-1 text-xs font-semibold">
+            {directoryRating}
+          </span>
+        ) : null}
       </div>
       <div className="grid flex-1 gap-3 p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">

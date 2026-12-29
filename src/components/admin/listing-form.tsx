@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { saveListing } from "@/app/actions/admin";
@@ -34,6 +34,8 @@ export function ListingForm({
 }) {
   const router = useRouter();
   const t = useTranslations("Admin");
+  const hotelT = useTranslations("HotelAdmin");
+  const [saved, setSaved] = useState(false);
   const mapT = useTranslations("Detail");
   const form = useForm<ListingFormInput, unknown, ListingInput>({
     resolver: zodResolver(listingSchema),
@@ -108,12 +110,25 @@ export function ListingForm({
   };
 
   const submit = form.handleSubmit(async (values) => {
-    const result = await saveListing(values, locale);
+    setSaved(false);
+    form.clearErrors("root");
+    const result = await saveListing(values, locale).catch(
+      () => ({ ok: false, code: "failed" }) as const,
+    );
     if (!result.ok) {
       form.setError("root", {
         message:
-          result.code === "unauthorized" ? t("administratorRequired") : t("saveFailed"),
+          result.code === "unauthorized"
+            ? t("administratorRequired")
+            : result.code === "conflict"
+              ? hotelT("slugTaken")
+              : t("saveFailed"),
       });
+      return;
+    }
+    form.reset(values);
+    if (initial?.id && kind === "hotel") {
+      setSaved(true);
       return;
     }
     router.push(
@@ -124,6 +139,11 @@ export function ListingForm({
 
   return (
     <form className="mt-7 grid gap-6" onSubmit={submit}>
+      {saved && !form.formState.isDirty && kind === "hotel" ? (
+        <p className="text-primary text-sm" role="status">
+          {hotelT("saved")}
+        </p>
+      ) : null}
       {errors.length ? (
         <div
           className="border-destructive bg-destructive/5 text-destructive rounded-md border p-4 text-sm"

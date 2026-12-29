@@ -134,6 +134,7 @@ export function getListingFallbackImages(
 
   return imageSet.files.map((file) => ({
     alt,
+    ...(imageSet.exact ? {} : { illustrative: true }),
     url: `${IMAGE_ROOT}/${encodeURIComponent(file)}`,
   }));
 }

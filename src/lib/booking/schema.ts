@@ -1,12 +1,20 @@
 import { z } from "zod";
 import { isDateOnly } from "@/lib/booking/dates";
 
+const stayFields = {
+  checkIn: z.string().refine(isDateOnly),
+  checkOut: z.string().refine(isDateOnly),
+  guestCount: z.coerce.number().int().min(1).max(100),
+};
+
+export const staySelectionSchema = z
+  .object(stayFields)
+  .refine((stay) => stay.checkIn < stay.checkOut, { path: ["checkOut"] });
+
 export const bookingRequestSchema = z
   .object({
+    ...stayFields,
     hotelId: z.uuid(),
-    checkIn: z.string().refine(isDateOnly),
-    checkOut: z.string().refine(isDateOnly),
-    guestCount: z.coerce.number().int().min(1).max(100),
     guestName: z.string().trim().min(1).max(120),
     contactEmail: z.string().trim().email().max(254),
     contactPhone: z.string().trim().max(32).optional(),

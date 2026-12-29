@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getAdminListings } from "@/lib/admin/repository";
@@ -9,30 +10,54 @@ export default async function HotelsPage({
 }) {
   const { locale } = await params;
   const { supabase } = await requireAdministrator(locale);
-  const hotels = await getAdminListings(supabase, "hotel", locale);
+  const [hotels, t] = await Promise.all([
+    getAdminListings(supabase, "hotel", locale),
+    getTranslations("HotelAdmin"),
+  ]);
   return (
     <section className="shell section-space">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="eyebrow">Administration</p>
-          <h1 className="text-4xl font-semibold">Hotels</h1>
+          <h1 className="text-4xl font-semibold">{t("hotels")}</h1>
         </div>
         <Link
           className="bg-primary text-primary-foreground rounded-md px-4 py-3 font-semibold"
           href={`/${locale}/admin/hotels/new`}
         >
-          Add hotel
+          {t("addHotel")}
         </Link>
       </div>
+      <nav aria-label={t("hotelTools")} className="mt-4 flex flex-wrap gap-2 text-sm">
+        <Link
+          className="min-h-11 rounded-md border px-3 py-3"
+          href={`/${locale}/admin/availability`}
+        >
+          {t("availability")}
+        </Link>
+        <Link
+          className="min-h-11 rounded-md border px-3 py-3"
+          href={`/${locale}/admin/bookings`}
+        >
+          {t("bookingRequests")}
+        </Link>
+      </nav>
       {hotels.length ? (
         <div className="bg-surface mt-8 overflow-x-auto rounded-lg border">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead>
               <tr className="text-muted-foreground border-b">
-                <th className="p-4">Hotel</th>
-                <th className="p-4">Category</th>
-                <th className="p-4">Status</th>
-                <th className="p-4">Action</th>
+                <th className="p-4" scope="col">
+                  {t("hotel")}
+                </th>
+                <th className="p-4" scope="col">
+                  {t("category")}
+                </th>
+                <th className="p-4" scope="col">
+                  {t("status")}
+                </th>
+                <th className="p-4" scope="col">
+                  {t("action")}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -40,13 +65,13 @@ export default async function HotelsPage({
                 <tr className="border-b last:border-0" key={hotel.id}>
                   <td className="p-4 font-medium">{hotel.title}</td>
                   <td className="p-4">{hotel.category}</td>
-                  <td className="p-4">{hotel.is_active ? "Active" : "Draft"}</td>
+                  <td className="p-4">{hotel.is_active ? t("published") : t("draft")}</td>
                   <td className="p-4">
                     <Link
                       className="text-primary underline"
                       href={`/${locale}/admin/hotels/${hotel.id}`}
                     >
-                      Edit
+                      {t("editHotel")}
                     </Link>
                   </td>
                 </tr>
@@ -57,8 +82,8 @@ export default async function HotelsPage({
       ) : (
         <div className="mt-8">
           <EmptyState
-            title="No hotels yet"
-            description="Create a hotel draft, then add its localized details and images."
+            title={t("noHotels")}
+            description={t("draftHelp")}
             action={
               <Link
                 className="bg-primary text-primary-foreground rounded-md px-4 py-3 font-semibold"

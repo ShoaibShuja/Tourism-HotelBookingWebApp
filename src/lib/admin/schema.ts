@@ -35,11 +35,17 @@ export const listingSchema = z
     }),
     description: localizedLong,
     category: localized,
-    address: localized.optional(),
+    address: z
+      .object({
+        en: z.string().trim().max(180),
+        fa: z.string().trim().max(180),
+        ps: z.string().trim().max(180),
+      })
+      .optional(),
     amenityIds: z.array(z.string().uuid()).default([]),
     starRating: z.coerce.number().min(1).max(5).optional(),
     basePriceAfn: z.coerce.number().int().positive().optional(),
-    maxGuests: z.coerce.number().int().positive().optional(),
+    maxGuests: z.coerce.number().int().min(1).max(100).optional(),
   })
   .superRefine((data, ctx) => {
     if ((data.latitude === undefined) !== (data.longitude === undefined)) {
@@ -61,19 +67,25 @@ export const listingSchema = z
 
 export const availabilityBlockSchema = z
   .object({
+    id: z.uuid().optional(),
     hotelId: z.string().uuid(),
     checkIn: z.string().date(),
     checkOut: z.string().date(),
     note: z.string().trim().max(1000).optional(),
   })
   .refine((value) => value.checkIn < value.checkOut, {
+    path: ["checkOut"],
     message: "Check-out must be after check-in.",
   });
-export const bookingTransitionSchema = z.object({
-  bookingId: z.string().uuid(),
-  action: z.enum(["confirm", "reject", "complete"]),
-  reason: z.string().trim().max(1000).optional(),
-});
+export const bookingTransitionSchema = z
+  .object({
+    bookingId: z.string().uuid(),
+    action: z.enum(["confirm", "reject", "complete"]),
+    reason: z.string().trim().max(1000).optional(),
+  })
+  .refine(({ action, reason }) => action !== "reject" || Boolean(reason), {
+    path: ["reason"],
+  });
 export const inquirySchema = z.object({
   id: z.string().uuid(),
   status: z.enum(["new", "in_progress", "closed"]),
@@ -81,3 +93,12 @@ export const inquirySchema = z.object({
 });
 export type ListingFormInput = z.input<typeof listingSchema>;
 export type ListingInput = z.output<typeof listingSchema>;
+
+export const imageAltSchema = localized;
+export const hotelImageSchema = z.object({
+  hotelId: z.uuid(),
+  imageId: z.uuid(),
+  alt: imageAltSchema,
+  order: z.coerce.number().int().min(0).max(32766),
+  cover: z.boolean(),
+});

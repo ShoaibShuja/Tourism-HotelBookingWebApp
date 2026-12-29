@@ -21,7 +21,8 @@ const querySchema = z.object({
 });
 
 function first(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
+  const selected = Array.isArray(value) ? value[0] : value;
+  return selected?.trim() || undefined;
 }
 
 export function parseCatalogFilters(searchParams: SearchParams): CatalogFilters {
@@ -32,13 +33,17 @@ export function parseCatalogFilters(searchParams: SearchParams): CatalogFilters 
   );
   if (!parsed.success) return { page: 1 };
   const value = parsed.data;
+  const reversed =
+    value.min_price !== undefined &&
+    value.max_price !== undefined &&
+    value.min_price > value.max_price;
   return {
     q: value.q,
     province: value.province,
     city: value.city,
     category: value.category,
-    minPrice: value.min_price,
-    maxPrice: value.max_price,
+    minPrice: reversed ? value.max_price : value.min_price,
+    maxPrice: reversed ? value.min_price : value.max_price,
     minStars: value.stars,
     page: value.page,
   };

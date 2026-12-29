@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { safeReturnPath } from "@/lib/auth/return-path";
 import { AuthForm } from "@/components/auth/auth-form";
 export default async function SignUpPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: "en" | "fa" | "ps" }>;
+  searchParams: Promise<{ next?: string | string[] }>;
 }) {
-  const { locale } = await params;
+  const [{ locale }, { next }] = await Promise.all([params, searchParams]);
+  const nextPath = safeReturnPath(next, `/${locale}/account`, locale);
   setRequestLocale(locale);
   const t = await getTranslations("Auth");
   return (
@@ -30,6 +34,7 @@ export default async function SignUpPage({
             }}
             locale={locale}
             mode="sign-up"
+            nextPath={nextPath}
             phoneEnabled={process.env.NEXT_PUBLIC_PHONE_AUTH_ENABLED === "true"}
           />
         </div>
@@ -37,7 +42,7 @@ export default async function SignUpPage({
           {t("haveAccount")}{" "}
           <Link
             className="text-primary font-semibold underline"
-            href={`/${locale}/auth/sign-in`}
+            href={`/${locale}/auth/sign-in?${new URLSearchParams({ next: nextPath })}`}
           >
             {t("signInLink")}
           </Link>

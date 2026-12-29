@@ -1,5 +1,8 @@
 "use client";
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
+import { formatNumber } from "@/lib/format";
+import type { AppLocale } from "@/i18n/routing";
 import { createReview } from "@/app/actions/trust";
 export function ReviewForm({
   bookingId,
@@ -7,7 +10,7 @@ export function ReviewForm({
   labels,
 }: {
   bookingId: string;
-  locale: string;
+  locale: AppLocale;
   labels: {
     title: string;
     rating: string;
@@ -27,7 +30,7 @@ export function ReviewForm({
         body: formData.get("body"),
       },
       locale,
-    );
+    ).catch(() => ({ ok: false }));
     setMessage(result.ok ? labels.success : labels.failed);
   }
   return (
@@ -41,7 +44,7 @@ export function ReviewForm({
           name="rating"
         >
           {[5, 4, 3, 2, 1].map((rating) => (
-            <option key={rating} value={rating}>
+            <option key={formatNumber(rating, locale)} value={rating}>
               {rating}
             </option>
           ))}
@@ -60,13 +63,21 @@ export function ReviewForm({
           required
         />
       </label>
-      <button
-        className="bg-primary text-primary-foreground min-h-11 rounded-md px-4 font-semibold"
-        type="submit"
-      >
-        {labels.submit}
-      </button>
+      <ReviewSubmit label={labels.submit} />
       {message ? <p aria-live="polite">{message}</p> : null}
     </form>
+  );
+}
+
+function ReviewSubmit({ label }: { label: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      className="bg-primary text-primary-foreground min-h-11 rounded-md px-4 font-semibold disabled:opacity-60"
+      disabled={pending}
+      type="submit"
+    >
+      {label}
+    </button>
   );
 }

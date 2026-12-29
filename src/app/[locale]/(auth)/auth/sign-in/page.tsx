@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { safeReturnPath } from "@/lib/auth/return-path";
 import { AuthForm } from "@/components/auth/auth-form";
 export default async function SignInPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: "en" | "fa" | "ps" }>;
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string | string[] }>;
 }) {
   const [{ locale }, { next }] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
   const t = await getTranslations("Auth");
-  const nextPath = next?.startsWith(`/${locale}/`) ? next : `/${locale}/account`;
+  const nextPath = safeReturnPath(next, `/${locale}/account`, locale);
   return (
     <section className="shell grid min-h-[60dvh] place-items-center py-12">
       <div className="bg-surface w-full max-w-md rounded-lg border p-6 sm:p-8">
@@ -41,7 +42,7 @@ export default async function SignInPage({
           {t("newHere")}{" "}
           <Link
             className="text-primary font-semibold underline"
-            href={`/${locale}/auth/sign-up`}
+            href={`/${locale}/auth/sign-up?${new URLSearchParams({ next: nextPath })}`}
           >
             {t("createAccount")}
           </Link>

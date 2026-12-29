@@ -117,11 +117,15 @@ Create the first administrator only in the production SQL Editor for an existing
 
 ### Travelers
 
-Choose a language, search hotels or attractions, open a detail page, choose valid dates, sign in, and request a stay. A request is not a payment or confirmation. Travelers can see status under Account, save favorites, review completed stays, and use Contact for questions. The global navigation validates the Supabase session on the server: anonymous visitors see Sign in, while authenticated visitors see a localized Sign out form on desktop and mobile. A successful sign-out clears the Auth session and returns to the localized home; failures remain on the current page with an accessible localized error.
+Choose a language and filter the hotel directory by name, location, price or stars. On a hotel’s detail page, select dates in the calendar or enter them directly, then choose the guest count. Sign-in and registration return you to the selected stay. The estimated total uses the listed nightly price. Submit the request and follow its status in Account. Confirmed stays are paid at the property. Travelers can save hotels, review completed stays and use Contact for questions. The global navigation validates the Supabase session on the server: anonymous visitors see Sign in, while authenticated visitors see a localized Sign out form on desktop and mobile. A successful sign-out clears the Auth session and returns to the localized home; failures remain on the current page with an accessible localized error.
 
 ### Administrator
 
-Open `/{locale}/admin`. Add a hotel or attraction as a draft, complete English/Dari/Pashto text, select city, and enter coordinates. Hotels also need price, guest limit, rating, and amenities. Upload approved images, preview the listing, then activate it. Use Availability to block dates; use Bookings to confirm, reject with a reason, or complete a confirmed stay. Use Inquiries to review contact messages.
+Open `/{locale}/admin/hotels` and add a draft. Complete English, Dari and Pashto content, select the city, set the rates and capacity, and choose the amenities. Use the map picker to enter coordinates. Upload approved JPEG, PNG or WebP photos up to 4 MB with a description in each language. Edit the display position or select a cover. Preview works on drafts through the administrator session. Publish after all three translations and at least one photo are ready.
+
+Open Availability from the hotel editor to add, edit or remove unavailable dates. Checkout is the first date outside the selected range. A confirmed stay blocks the listing for each night, and the database checks availability again when the administrator confirms a request. Use Bookings to confirm, reject with a traveler-visible reason, or complete a confirmed stay on or after checkout day. Use Inquiries for contact messages.
+
+Apply Supabase migration `20261229000200` to preview before testing the new admin workflows, then apply it before the production app update. It adds the hotel save, publishing, and image metadata RPCs and updates the booking transition trigger. Existing Supabase URLs, keys and storage buckets apply. For a deployed preview or a local production build, set `PLAYWRIGHT_BASE_URL` to run the browser suite against that server.
 
 ### Brand and content changes
 
@@ -165,7 +169,7 @@ When a typed Supabase query switches between related tables, keep each table pai
 | Public pages report `is_administrator` denied   | Apply all migrations; RLS requires the narrowly scoped grants in migration `20260717000800`.                    |
 | Auth email returns to the wrong page            | Correct Site URL and allowed `/auth/callback` URLs in Supabase.                                                 |
 | `/en/admin` redirects to Account                | The signed-in user is not in `administrator_users`; grant safely through the SQL Editor.                        |
-| Image upload fails                              | Check administrator membership, private bucket policies, 8 MB maximum, image format, and required path pattern. |
+| Image upload fails                              | Check administrator membership, private bucket policies, the 4 MB form limit, image format, and required path pattern. |
 | Map is empty                                    | Add valid latitude and longitude; OpenStreetMap needs no key.                                                   |
 | Local build fails on Node 24                    | Use Node 22; the local Next Intl SWC plugin is not compatible with the recorded Node 24 environment.            |
 

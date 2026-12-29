@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import type { AppLocale } from "@/i18n/routing";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -74,16 +75,14 @@ async function signedImages(
   bucket: "hotel-images" | "attraction-images",
   rows: Array<{ storage_path: string; alt_en: string; alt_fa: string; alt_ps: string }>,
   locale: AppLocale,
+  supabase = publicClient(),
 ): Promise<CatalogImage[]> {
   if (!rows.length) return [];
-  const { data, error } = await publicClient()
-    .storage.from(bucket)
-    .createSignedUrls(
-      rows.map((row) => row.storage_path),
-      3_600,
-    );
-  if (error) throw error;
-  const urls = new Map(data.map((item) => [item.path, item.signedUrl]));
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrls(
+    rows.map((row) => row.storage_path),
+    3_600,
+  );
+  const urls = new Map(error ? [] : data.map((item) => [item.path, item.signedUrl]));
   return rows.map((row) => ({
     alt: imageAlt(row, locale),
     url: urls.get(row.storage_path) ?? null,
@@ -174,7 +173,7 @@ async function matchingIds(
     if (filters.q)
       query = query.textSearch("search_document", filters.q, {
         config: "simple",
-        type: "websearch",
+        type: "plain",
       });
     if (filters.category) query = query.eq("category", filters.category);
     const { data, error } = await query;
@@ -293,11 +292,13 @@ async function detailImages(
       ? await supabase
           .from("hotel_images")
           .select("storage_path, alt_en, alt_fa, alt_ps, display_order")
+          .order("is_cover", { ascending: false })
           .eq("hotel_id", recordId)
           .order("display_order")
       : await supabase
           .from("attraction_images")
           .select("storage_path, alt_en, alt_fa, alt_ps, display_order")
+          .order("is_cover", { ascending: false })
           .eq("attraction_id", recordId)
           .order("display_order");
   if (error) throw error;
@@ -357,16 +358,17 @@ async function catalogDetailRecord(
   supabase: ReturnType<typeof publicClient>,
   kind: CatalogKind,
   slug: string,
+  preview = false,
 ) {
   if (kind === "hotel") {
-    const { data, error } = await supabase
+    const query = supabase
       .from("hotels")
       .select(
         "id, slug, city_id, star_rating, base_price_afn, max_guests, latitude, longitude",
       )
-      .eq("slug", slug)
-      .eq("is_active", true)
-      .maybeSingle();
+      .eq("slug", slug);
+    if (!preview) query.eq("is_active", true);
+    const { data, error } = await query.maybeSingle();
     if (error) throw error;
     return data;
   }
@@ -444,7 +446,12 @@ export async function getCatalogPage({
   const cityById = new Map(cities.map((city) => [city.id, city]));
   const provinceById = new Map(provinces.map((province) => [province.id, province]));
   const coverById = new Map<string, CatalogImage>();
-  const covers = images.filter((image) => !coverById.has(image.listingId));
+  const seen = new Set<string>();
+  const covers = images.filter((image) => {
+    if (seen.has(image.listingId)) return false;
+    seen.add(image.listingId);
+    return true;
+  });
   const signedCovers = await signedImages(imageBucket, covers, locale);
   covers.forEach((image, index) => coverById.set(image.listingId, signedCovers[index]));
   const reviews = reviewsResult.data;
@@ -493,14 +500,15 @@ export async function getCatalogPage({
   };
 }
 
-export async function getCatalogDetail(
+export const getCatalogDetail = cache(async function getCatalogDetail(
   kind: CatalogKind,
   locale: AppLocale,
   slug: string,
+  previewClient?: ReturnType<typeof publicClient>,
 ): Promise<CatalogDetail | null> {
-  const supabase = publicClient();
+  const supabase = previewClient ?? publicClient();
   const imageBucket = kind === "hotel" ? "hotel-images" : "attraction-images";
-  const record = await catalogDetailRecord(supabase, kind, slug);
+  const record = await catalogDetailRecord(supabase, kind, slug, Boolean(previewClient));
   if (!record) return null;
   const [translation, cityResult, imagesData, reviewsResult, amenitiesLinkResult] =
     await Promise.all([
@@ -516,11 +524,10 @@ export async function getCatalogDetail(
       kind === "hotel"
         ? supabase
             .from("reviews")
-            .select("hotel_id, rating, title, body, created_at")
+            .select("id, hotel_id, rating, title, body, created_at")
             .eq("hotel_id", record.id)
             .eq("is_visible", true)
             .order("created_at", { ascending: false })
-            .limit(5)
         : Promise.resolve({ data: [], error: null }),
       kind === "hotel"
         ? supabase.from("hotel_amenities").select("amenity_id").eq("hotel_id", record.id)
@@ -544,12 +551,13 @@ export async function getCatalogDetail(
         .in("id", amenityIds)
     : { data: [], error: null };
   if (amenitiesError) throw amenitiesError;
-  const managedImages = await signedImages(imageBucket, imagesData, locale);
+  const managedImages = await signedImages(imageBucket, imagesData, locale, supabase);
   const availableManagedImages = managedImages.filter((image) => image.url);
   const images = availableManagedImages.length
     ? availableManagedImages
     : getListingFallbackImages(kind, record.slug, translation.title, locale);
-  const reviews: CatalogReview[] = reviewsResult.data.map((review) => ({
+  const reviews: CatalogReview[] = reviewsResult.data.slice(0, 5).map((review) => ({
+    id: review.id,
     rating: review.rating,
     title: review.title,
     body: review.body,
@@ -585,4 +593,4 @@ export async function getCatalogDetail(
     reviews,
     ...summary,
   };
-}
+});

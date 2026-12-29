@@ -5,6 +5,7 @@ export type CatalogKind = "hotel" | "attraction";
 export type CatalogImage = {
   alt: string;
   url: string | null;
+  illustrative?: true;
 };
 
 export type CatalogLocation = {
@@ -41,6 +42,7 @@ export type CatalogDetail = CatalogCard & {
 };
 
 export type CatalogReview = {
+  id: string;
   rating: number;
   title: string | null;
   body: string | null;

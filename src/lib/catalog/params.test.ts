@@ -27,4 +27,17 @@ describe("catalog search parameters", () => {
   it("drops malformed filters to a safe first page", () => {
     expect(parseCatalogFilters({ province: "<script>", page: "0" })).toEqual({ page: 1 });
   });
+
+  it("keeps the selected filters when a GET form submits blank fields", () => {
+    expect(
+      parseCatalogFilters({
+        q: "",
+        province: "herat",
+        city: "",
+        min_price: "",
+        max_price: "4500",
+        stars: "",
+      }),
+    ).toMatchObject({ province: "herat", minPrice: undefined, maxPrice: 4500 });
+  });
 });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatalogFilters } from "@/components/discovery/catalog-filters";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -26,12 +27,15 @@ export default async function HotelsPage({ params, searchParams }: PageProps) {
   const [{ locale }, rawSearchParams] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
   const filters = parseCatalogFilters(rawSearchParams);
-  const [t, common, catalog] = await Promise.all([
+  const [t, common, catalog, stay] = await Promise.all([
     getTranslations("Discovery"),
     getTranslations("Common"),
     getCatalogPage({ kind: "hotel", locale, filters }),
+    getTranslations("HotelStay"),
   ]);
   const pathname = `/${locale}/hotels`;
+  if (filters.page > Math.max(1, catalog.pageCount))
+    redirect(catalogHref(pathname, filters, { page: Math.max(1, catalog.pageCount) }));
   const labels = {
     from: common("from"),
     perNight: common("perNight"),
@@ -39,12 +43,16 @@ export default async function HotelsPage({ params, searchParams }: PageProps) {
     noReviews: t("noReviews"),
   };
   return (
-    <section className="shell section-space">
-      <p className="eyebrow">{t("browseLabel")}</p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-tight">{t("hotelsTitle")}</h1>
-      <p className="prose-width text-muted-foreground mt-3 text-lg">{t("hotelsIntro")}</p>
-      <div className="mt-8">
+    <section className="shell pt-6 pb-16 sm:pt-10">
+      <div className="bg-surface-muted rounded-2xl px-5 py-7 sm:px-9 sm:py-10">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+          {t("hotelsTitle")}
+        </h1>
+        <p className="prose-width text-muted-foreground mt-3">{t("hotelsIntro")}</p>
+      </div>
+      <section aria-label={stay("searchHotels")} className="mt-5">
         <CatalogFilters
+          key={catalogHref(pathname, filters)}
           filters={filters}
           kind="hotel"
           labels={{
@@ -54,6 +62,7 @@ export default async function HotelsPage({ params, searchParams }: PageProps) {
             allProvinces: t("allProvinces"),
             city: t("city"),
             allCities: t("allCities"),
+            priceAndRating: stay("priceAndRating"),
             minPrice: t("minPrice"),
             maxPrice: t("maxPrice"),
             stars: t("stars"),
@@ -67,8 +76,8 @@ export default async function HotelsPage({ params, searchParams }: PageProps) {
           options={catalog.options}
           pathname={pathname}
         />
-      </div>
-      <p aria-live="polite" className="text-muted-foreground mt-5 text-sm">
+      </section>
+      <p aria-live="polite" className="text-muted-foreground mt-7 text-sm font-medium">
         {t("results", { count: catalog.total })}
       </p>
       {catalog.items.length ? (
@@ -76,6 +85,14 @@ export default async function HotelsPage({ params, searchParams }: PageProps) {
           {catalog.items.map((listing) => (
             <ListingCard
               key={listing.id}
+              directoryRating={
+                listing.starRating
+                  ? stay("propertyRating", { rating: listing.starRating })
+                  : undefined
+              }
+              imageNote={
+                listing.image?.illustrative ? stay("illustrativePhoto") : undefined
+              }
               labels={labels}
               listing={listing}
               locale={locale}
@@ -105,6 +122,7 @@ export default async function HotelsPage({ params, searchParams }: PageProps) {
         >
           <Link
             aria-disabled={filters.page === 1}
+            tabIndex={filters.page === 1 ? -1 : undefined}
             className="rounded-md border px-4 py-2 aria-disabled:pointer-events-none aria-disabled:opacity-50"
             href={catalogHref(pathname, filters, { page: Math.max(1, filters.page - 1) })}
           >
@@ -115,6 +133,7 @@ export default async function HotelsPage({ params, searchParams }: PageProps) {
           </span>
           <Link
             aria-disabled={filters.page >= catalog.pageCount}
+            tabIndex={filters.page >= catalog.pageCount ? -1 : undefined}
             className="rounded-md border px-4 py-2 aria-disabled:pointer-events-none aria-disabled:opacity-50"
             href={catalogHref(pathname, filters, {
               page: Math.min(catalog.pageCount, filters.page + 1),

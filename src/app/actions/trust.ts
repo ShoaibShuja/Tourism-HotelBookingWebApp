@@ -47,7 +47,7 @@ export async function createReview(input: unknown, locale: string): Promise<Resu
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, code: "unauthorized" };
-  const { data, error } = await supabase.rpc("create_completed_stay_review", {
+  const { error } = await supabase.rpc("create_completed_stay_review", {
     p_booking_id: parsed.data.bookingId,
     p_rating: parsed.data.rating,
     p_title: parsed.data.title,
@@ -65,9 +65,8 @@ export async function createReview(input: unknown, locale: string): Promise<Resu
               ? "invalid"
               : "failed",
     };
-  revalidatePath(`/${locale}/hotels`);
-  revalidatePath(`/${locale}/hotels/${data.hotel_id}`);
-  revalidatePath(`/${locale}/account`);
+  revalidatePath("/[locale]/hotels", "layout");
+  revalidatePath(`/${locale}/account/bookings/${parsed.data.bookingId}`);
   return { ok: true };
 }
 

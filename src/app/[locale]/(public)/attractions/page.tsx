@@ -48,6 +48,7 @@ export default async function AttractionsPage({ params, searchParams }: PageProp
       </p>
       <div className="mt-8">
         <CatalogFilters
+          key={catalogHref(pathname, filters)}
           filters={filters}
           kind="attraction"
           labels={{

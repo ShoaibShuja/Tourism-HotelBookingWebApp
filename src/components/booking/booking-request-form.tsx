@@ -1,171 +1,282 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
+import { CalendarDays, ShieldCheck } from "lucide-react";
 import { createBookingRequest } from "@/app/actions/booking";
-import { dateRangesOverlap } from "@/lib/booking/dates";
-import {
-  bookingRequestSchema,
-  type BookingRequestFormInput,
-  type BookingRequestInput,
-} from "@/lib/booking/schema";
+import { AvailabilityCalendar } from "@/components/booking/availability-calendar";
+import { addDays, dateRangesOverlap, isDateOnly } from "@/lib/booking/dates";
+import { bookingRequestSchema, staySelectionSchema } from "@/lib/booking/schema";
+import { formatAfn } from "@/lib/format";
+import type { AppLocale } from "@/i18n/routing";
 import type { UnavailableRange } from "@/lib/catalog/repository";
 
-type Labels = {
-  checkIn: string;
-  checkOut: string;
-  guests: string;
-  guestName: string;
-  email: string;
-  phone: string;
-  submit: string;
-  pending: string;
-  success: string;
-  payAtProperty: string;
-  invalid: string;
-  unavailable: string;
-  failed: string;
-  past: string;
-};
+type Stay = { checkIn: string; checkOut: string; guestCount: number };
+type Contact = { guestName: string; contactEmail: string; contactPhone: string };
 
 export function BookingRequestForm({
   hotelId,
+  pathname,
   locale,
   maxGuests,
+  price,
   today,
+  through,
   unavailable,
-  defaults,
-  labels,
+  initial,
+  contact,
 }: {
   hotelId: string;
-  locale: "en" | "fa" | "ps";
+  pathname: string;
+  locale: AppLocale;
   maxGuests: number;
+  price: number;
   today: string;
-  unavailable: UnavailableRange[];
-  defaults: { name: string; email: string };
-  labels: Labels;
+  through: string;
+  unavailable: UnavailableRange[] | null;
+  initial: Stay;
+  contact: Contact | null;
 }) {
-  const [token] = useState(() =>
-    typeof crypto === "undefined"
-      ? "00000000-0000-4000-8000-000000000000"
-      : crypto.randomUUID(),
-  );
-  const [message, setMessage] = useState<string>();
+  const t = useTranslations("HotelStay");
+  const detail = useTranslations("Detail");
+  const common = useTranslations("Common");
   const router = useRouter();
-  const form = useForm<BookingRequestFormInput, unknown, BookingRequestInput>({
-    resolver: zodResolver(bookingRequestSchema),
-    defaultValues: {
-      hotelId,
-      guestCount: 1,
-      guestName: defaults.name,
-      contactEmail: defaults.email,
-      contactPhone: "",
-      requestToken: token,
-    },
-  });
-  async function submit(values: BookingRequestInput) {
+  const [stay, setStay] = useState(initial);
+  const [message, setMessage] = useState<string>();
+  const [submitted, setSubmitted] = useState(false);
+  const token = useRef<string | undefined>(undefined);
+  const form = useForm<Contact>({ defaultValues: contact ?? undefined });
+  const { checkIn, checkOut, guestCount } = stay;
+  const blocked = unavailable?.some((range) =>
+    dateRangesOverlap(checkIn, checkOut, range.checkIn, range.checkOut),
+  );
+  const nights =
+    isDateOnly(checkIn) && isDateOnly(checkOut) && checkIn < checkOut
+      ? (Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000
+      : 0;
+
+  function update(patch: Partial<Stay>) {
+    setStay((current) => ({ ...current, ...patch }));
     setMessage(undefined);
-    if (
-      unavailable.some((range) =>
-        dateRangesOverlap(values.checkIn, values.checkOut, range.checkIn, range.checkOut),
-      )
-    ) {
-      setMessage(labels.unavailable);
-      return;
-    }
-    const result = await createBookingRequest(values);
-    if (result.status === "success") {
-      router.push(`/${locale}/account/bookings/${result.bookingId}`);
-      return;
-    }
-    setMessage(
-      result.code === "unavailable"
-        ? labels.unavailable
-        : result.code === "past"
-          ? labels.past
-          : result.code === "invalid"
-            ? labels.invalid
-            : labels.failed,
-    );
   }
-  const error = (field: keyof BookingRequestFormInput) =>
-    form.formState.errors[field]?.message ? labels.invalid : undefined;
+
+  function signInHref() {
+    const intent = new URLSearchParams({
+      checkIn,
+      checkOut,
+      guestCount: String(guestCount),
+    });
+    return `/${locale}/auth/sign-in?${new URLSearchParams({ next: `${pathname}?${intent}#stay` })}`;
+  }
+
+  async function submit(values: Contact) {
+    setMessage(undefined);
+    const selection = staySelectionSchema.safeParse(stay);
+    if (!selection.success || guestCount > maxGuests) {
+      setMessage(detail("invalidRequest"));
+      return;
+    }
+    if (checkIn < today) {
+      setMessage(detail("past"));
+      return;
+    }
+    if (blocked) {
+      setMessage(detail("datesUnavailable"));
+      return;
+    }
+    if (!contact) {
+      router.push(signInHref());
+      return;
+    }
+    const parsed = bookingRequestSchema.safeParse({
+      ...stay,
+      ...values,
+      hotelId,
+      requestToken: (token.current ??= crypto.randomUUID()),
+    });
+    if (!parsed.success) {
+      setMessage(detail("invalidRequest"));
+      return;
+    }
+    try {
+      const result = await createBookingRequest(parsed.data);
+      if (result.status === "success") {
+        setSubmitted(true);
+        router.push(`/${locale}/account/bookings/${result.bookingId}`);
+        return;
+      }
+      token.current = undefined;
+      if (result.code === "unauthorized") {
+        router.push(signInHref());
+        return;
+      }
+      setMessage(
+        detail(
+          result.code === "unavailable"
+            ? "datesUnavailable"
+            : result.code === "past"
+              ? "past"
+              : result.code === "invalid"
+                ? "invalidRequest"
+                : "requestFailed",
+        ),
+      );
+    } catch {
+      setMessage(detail("requestFailed"));
+    }
+  }
+
+  const field = "bg-background min-h-11 w-full min-w-0 rounded-md border px-2 text-sm";
   return (
-    <form className="mt-4 grid gap-3" onSubmit={form.handleSubmit(submit)}>
-      <input type="hidden" {...form.register("hotelId")} />
-      <input type="hidden" {...form.register("requestToken")} />
-      <label className="grid gap-1 text-sm font-medium">
-        {labels.checkIn}
-        <input
-          className="bg-background min-h-11 rounded-md border px-3"
-          min={today}
-          type="date"
-          {...form.register("checkIn")}
+    <section id="stay" className="bg-surface scroll-mt-24 rounded-2xl border p-4 sm:p-5">
+      <div className="text-primary flex items-center gap-2">
+        <CalendarDays aria-hidden="true" className="size-5" />
+        <h2 className="text-xl font-semibold">{t("planStay")}</h2>
+      </div>
+      <p className="mt-3 text-2xl font-semibold">
+        {formatAfn(price, locale)}{" "}
+        <span className="text-muted-foreground text-sm font-normal">
+          {common("perNight")}
+        </span>
+      </p>
+      <p className="text-muted-foreground mt-2 mb-4 text-sm">{t("requestTerms")}</p>
+      {unavailable ? (
+        <AvailabilityCalendar
+          today={today}
+          through={through}
+          locale={locale}
+          unavailable={unavailable}
+          checkIn={checkIn}
+          checkOut={checkOut}
+          onSelect={(date) =>
+            update(
+              checkIn && !checkOut && date > checkIn
+                ? { checkOut: date }
+                : { checkIn: date, checkOut: "" },
+            )
+          }
         />
-        {error("checkIn") ? (
-          <span className="text-destructive">{error("checkIn")}</span>
-        ) : null}
-      </label>
-      <label className="grid gap-1 text-sm font-medium">
-        {labels.checkOut}
-        <input
-          className="bg-background min-h-11 rounded-md border px-3"
-          min={today}
-          type="date"
-          {...form.register("checkOut")}
-        />
-        {error("checkOut") ? (
-          <span className="text-destructive">{error("checkOut")}</span>
-        ) : null}
-      </label>
-      <label className="grid gap-1 text-sm font-medium">
-        {labels.guests}
-        <input
-          className="bg-background min-h-11 rounded-md border px-3"
-          max={maxGuests}
-          min="1"
-          type="number"
-          {...form.register("guestCount")}
-        />
-      </label>
-      <label className="grid gap-1 text-sm font-medium">
-        {labels.guestName}
-        <input
-          className="bg-background min-h-11 rounded-md border px-3"
-          {...form.register("guestName")}
-        />
-      </label>
-      <label className="grid gap-1 text-sm font-medium">
-        {labels.email}
-        <input
-          className="bg-background min-h-11 rounded-md border px-3"
-          type="email"
-          {...form.register("contactEmail")}
-        />
-      </label>
-      <label className="grid gap-1 text-sm font-medium">
-        {labels.phone}
-        <input
-          className="bg-background min-h-11 rounded-md border px-3"
-          type="tel"
-          {...form.register("contactPhone")}
-        />
-      </label>
-      <button
-        className="bg-primary text-primary-foreground min-h-11 rounded-md px-4 font-semibold disabled:opacity-60"
-        disabled={form.formState.isSubmitting}
-        type="submit"
-      >
-        {form.formState.isSubmitting ? labels.pending : labels.submit}
-      </button>
-      <p className="text-muted-foreground text-xs">{labels.payAtProperty}</p>
-      {message ? (
-        <p aria-live="polite" className="text-sm font-medium">
-          {message}
+      ) : (
+        <p className="text-muted-foreground text-sm" role="status">
+          {t("calendarUnavailable")}
         </p>
-      ) : null}
-    </form>
+      )}
+      <form
+        className="mt-4 grid gap-3"
+        onSubmit={(event) => void form.handleSubmit(submit)(event)}
+      >
+        <div className="grid grid-cols-2 gap-2">
+          <label className="grid min-w-0 gap-1 text-sm font-medium">
+            {detail("checkIn")}
+            <input
+              className={field}
+              min={today}
+              required
+              type="date"
+              value={checkIn}
+              onChange={(event) =>
+                update({
+                  checkIn: event.target.value,
+                  checkOut: checkOut > event.target.value ? checkOut : "",
+                })
+              }
+            />
+          </label>
+          <label className="grid min-w-0 gap-1 text-sm font-medium">
+            {detail("checkOut")}
+            <input
+              className={field}
+              min={isDateOnly(checkIn) ? addDays(checkIn, 1) : addDays(today, 1)}
+              required
+              type="date"
+              value={checkOut}
+              onChange={(event) => update({ checkOut: event.target.value })}
+            />
+          </label>
+        </div>
+        <label className="grid gap-1 text-sm font-medium">
+          {detail("guests")}
+          <input
+            className={field}
+            max={maxGuests}
+            min={1}
+            required
+            type="number"
+            value={guestCount || ""}
+            onChange={(event) => update({ guestCount: Number(event.target.value) })}
+          />
+        </label>
+        {nights ? (
+          <div
+            className="flex flex-wrap justify-between gap-1 border-y py-3 text-sm"
+            aria-live="polite"
+          >
+            <span>{t("stayEstimate", { count: nights })}</span>
+            <strong>{formatAfn(price * nights, locale)}</strong>
+          </div>
+        ) : null}
+        {contact ? (
+          <>
+            <label className="grid gap-1 text-sm font-medium">
+              {detail("guestName")}
+              <input
+                className={field}
+                autoComplete="name"
+                required
+                maxLength={120}
+                {...form.register("guestName")}
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              {detail("contactEmail")}
+              <input
+                className={field}
+                autoComplete="email"
+                required
+                maxLength={254}
+                type="email"
+                {...form.register("contactEmail")}
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              {detail("contactPhone")}
+              <input
+                className={field}
+                autoComplete="tel"
+                maxLength={32}
+                type="tel"
+                {...form.register("contactPhone")}
+              />
+            </label>
+          </>
+        ) : null}
+        <button
+          className="bg-primary text-primary-foreground hover:bg-primary-hover min-h-11 rounded-md px-4 font-semibold disabled:opacity-60"
+          disabled={
+            form.formState.isSubmitting || submitted || Boolean(nights && blocked)
+          }
+          type="submit"
+        >
+          {submitted
+            ? detail("requestSuccess")
+            : form.formState.isSubmitting
+              ? detail("submitting")
+              : contact
+                ? detail("request")
+                : t("signInToRequest")}
+        </button>
+        {message || (nights && blocked) ? (
+          <p className="text-destructive text-sm" role="alert">
+            {message ?? detail("datesUnavailable")}
+          </p>
+        ) : null}
+        <p className="text-muted-foreground flex items-start gap-2 text-xs">
+          <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+          {detail("payAtProperty")}
+        </p>
+      </form>
+    </section>
   );
 }

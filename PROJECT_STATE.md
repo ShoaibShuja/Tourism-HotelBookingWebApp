@@ -1,12 +1,14 @@
 # Project State
 
 - Last updated: 2026-12-29
-- Current phase: Version 1.0 post-merge validation and deployment preparation
-- Current branch: `chore/remove-booking-email`
-- Latest relevant changes: automatic booking email removal on top of `main` at `bb1168c` (PR #16). No `develop` branch exists locally or on origin.
+- Current phase: Hotel discovery, booking, and administrator workflow update
+- Current branch: `feature/hotel-experience`
+- Feature branch starts from booking email removal at `148f845`. No `develop` branch exists locally or on origin.
 
 ## Delivered capabilities
 
+- The hotel directory has compact filters, locale-aware location selection, and price and rating cues. Hotel details show a localized calendar, estimated AFN stay total, favorites, and the booking intent is restored after sign-in or registration. Travelers can see the current status and rejection reasons and submit a review after checkout and completion.
+- The administrator can preview hotel drafts, edit existing amenities, manage photo descriptions, order and cover, manage date blocks, and confirm, reject or complete bookings. The app keeps one calendar per hotel and one confirmed stay per night. Hotel and photo metadata saves are atomic. The hotel workflow plan is in `.agent/plans/2026-12-29-hotel-experience.md`.
 - Locale-prefixed English, Dari, and Pashto Next.js routes with RTL support.
 - Database-backed public hotel/attraction discovery, search, filters, signed images, maps, metadata, and sitemap/robots.
 - Request-to-book stays, account history, favorites, completed-stay reviews and contact inquiries.
@@ -23,12 +25,16 @@
 
 ## Production configuration
 
+- Apply migration `20261229000200` before deploying the new hotel administrator interface. Existing environment keys and private buckets are used. Dari and Pashto hotel copy needs native-speaker review.
 - Vercel requires `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production and Preview. Canonical URLs use `NEXT_PUBLIC_SITE_URL` when configured, otherwise the Vercel-generated production URL.
 - Supabase holds database migrations, the Auth callback allow-list, and private storage buckets.
 - Migration `20261229000100` removes the booking email queue and its trigger. Existing deployments retire the old scheduler, Edge Function, and associated secrets before applying it. Supabase Auth confirmation and password reset continue through Supabase.
 - `supabase/seed.sql` is local-only. A normal `supabase db push` does not include it.
 
 ## Validation status
+
+- Hotel workflow validation passed strict TypeScript, ESLint, 52 Vitest tests, the Turbopack production build, and `git diff --check`. Installed Chrome passed 12 production-build Playwright tests. The credential-gated account test skipped. English, Dari and Pashto hotel detail pages fit at 320px, and desktop photos were visually reviewed.
+- PostgreSQL 18 with Supabase-compatible fixtures applied the migration chain and passed the hotel SQL assertions for admin authorization, atomic saves, image order and private storage, date-block changes, overlapping confirmation, rejection, checkout completion, review eligibility and favorites. The Supabase CLI and staging account credentials were unavailable, so the full Supabase harness and signed-in browser checks remain release gates.
 
 - Booking email removal passed strict TypeScript, ESLint with the existing catalog-filter warning, 46 Vitest tests, and the standard Turbopack build of 57 pages. On the production build, five Playwright tests passed and the account and map tests skipped because their inputs were missing. The dev-server run hit a theme-toggle timing failure. Mobile contact-page keyboard focus and layout checks passed in English, Dari, and Pashto.
 - A disposable PostgreSQL 18 instance with Supabase-compatible auth/storage fixtures applied the migration chain, preserved an existing booking during the upgrade, and verified booking requests, all four booking states, cross-user access restrictions, completed-stay reviews, contact inquiries, and two runs of each hosted seed. The Supabase CLI test suite could not run because the CLI was unavailable. Production has yet to receive the migration and scheduler cleanup.

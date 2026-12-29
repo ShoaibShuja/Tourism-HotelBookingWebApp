@@ -3,7 +3,9 @@ export const KABUL_TIME_ZONE = "Asia/Kabul";
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isDateOnly(value: string) {
-  return DATE_PATTERN.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+  if (!DATE_PATTERN.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
 export function kabulToday(now = new Date()) {

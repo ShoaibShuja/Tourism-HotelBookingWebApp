@@ -8,6 +8,9 @@
 
 ### Added
 
+- Redesigned hotel search and detail pages, with a selectable availability calendar, stay estimate, saved hotels, and date and guest selection carried through authentication.
+- Added secure draft previews, localized photo metadata and ordering controls, editable date blocks, and clearer booking status and review flows. Migration `20261229000200` makes hotel saves atomic and tightens booking transitions.
+
 - Added a vibrant site-wide dark mode with semantic theme tokens, localized desktop/mobile controls, operating-system defaults, and a persisted user-device preference across routes and reloads.
 - Added an image-led localized homepage, province discovery links, restrained travel themes, and a more scannable traveler dashboard with booking and saved-place thumbnails, semantic statistics, resilient image fallbacks, and travel-specific empty states.
 - Added a lightweight interactive 3D travel portal to the homepage hero with pointer-responsive depth, a keyboard focus state, a reduced-motion fallback, and a direct link to attraction discovery.

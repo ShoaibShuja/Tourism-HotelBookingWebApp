@@ -3,6 +3,9 @@
 export type AppLocale = "en" | "fa" | "ps";
 export type BookingStatus = "pending" | "confirmed" | "rejected" | "completed";
 
+type Json =
+  string | number | boolean | null | Json[] | { [key: string]: Json | undefined };
+
 export type Database = {
   public: {
     Tables: {
@@ -268,7 +271,12 @@ export type Database = {
           note?: string | null;
           created_by?: string | null;
         };
-        Update: { check_in?: string; check_out?: string; note?: string | null };
+        Update: {
+          hotel_id?: string;
+          check_in?: string;
+          check_out?: string;
+          note?: string | null;
+        };
         Relationships: [];
       };
       bookings: {
@@ -344,6 +352,27 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      save_hotel: {
+        Args: {
+          p_id: string | null;
+          p_listing: Json;
+          p_translations: Json;
+          p_amenities: string[];
+        };
+        Returns: string;
+      };
+      set_hotel_published: {
+        Args: { p_hotel_id: string; p_active: boolean };
+        Returns: string;
+      };
+      save_hotel_image: {
+        Args: { p_hotel_id: string; p_image_id: string | null; p_metadata: Json };
+        Returns: string;
+      };
+      delete_hotel_image: {
+        Args: { p_hotel_id: string; p_image_id: string };
+        Returns: string;
+      };
       confirm_booking: {
         Args: { p_booking_id: string };
         Returns: Database["public"]["Tables"]["bookings"]["Row"];
